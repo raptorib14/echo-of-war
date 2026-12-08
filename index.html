@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3A2A1E">
+<title>ECHO OF WAR</title>
+<link rel="preload" href="fonts/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" href="assets/img/icono-team-deathmatch.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/pwa-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ECHO OF WAR">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="lienzo"></canvas>
+
+<!-- Carga -->
+<section id="carga" class="capa visible">
+  <img class="logo" src="assets/img/logo.png" alt="ECHO OF WAR">
+  <div class="barra"><div id="carga-barra"></div></div>
+  <p id="carga-texto">CARGANDO EL MAPA…</p>
+</section>
+
+<!-- Menú -->
+<section id="menu" class="capa">
+  <img class="logo" src="assets/img/logo.png" alt="ECHO OF WAR">
+  <p class="elegir">ELEGÍ UN MODO</p>
+  <div id="tarjetas"></div>
+  <button id="btn-invest" class="boton chico secundario">INVESTIGACIÓN · <span data-rp>0</span> RP</button>
+  <button id="btn-sonido" class="boton chico secundario" data-sonido-alternar><span data-sonido-estado>SONIDO: SÍ</span></button>
+  <p class="ayuda solo-pc">WASD MOVERSE · MOUSE APUNTAR · CLICK DISPARAR · R RECARGAR · SHIFT CORRER · ESPACIO SALTAR · E USAR · ESC PAUSA</p>
+  <p class="ayuda solo-tactil">JOYSTICK A LA IZQUIERDA · ARRASTRÁ A LA DERECHA PARA APUNTAR · BOTÓN PARA DISPARAR</p>
+</section>
+
+<section id="mapas" class="capa panel">
+  <p id="mapa-modo" class="sub modo"></p>
+  <h2>ELEGÍ EL MAPA</h2>
+  <div id="mapa-cartas"></div>
+  <div class="fila">
+    <button id="mapa-volver" class="boton secundario">VOLVER</button>
+    <button id="mapa-seguir" class="boton">ELEGIR VEHÍCULO</button>
+  </div>
+</section>
+
+<section id="selector" class="capa panel">
+  <p id="sel-modo" class="sub modo"></p>
+  <h2>ELEGÍ TU VEHÍCULO</h2>
+  <p id="sel-ayuda" class="sub"></p>
+  <div id="sel-cartas"></div>
+  <div class="fila">
+    <button id="sel-volver" class="boton secundario">VOLVER</button>
+    <button id="sel-investigar" class="boton secundario">INVESTIGACIÓN · <span data-rp>0</span> RP</button>
+    <button id="sel-comenzar" class="boton">COMENZAR</button>
+  </div>
+</section>
+
+<section id="investigacion" class="capa panel">
+  <h2>INVESTIGACIÓN</h2>
+  <p class="sub">PUNTOS DISPONIBLES: <b data-rp>0</b> RP</p>
+  <div id="inv-arbol"></div>
+  <p id="inv-msg" class="sub"></p>
+  <div class="fila">
+    <button id="inv-volver" class="boton">VOLVER</button>
+  </div>
+</section>
+
+<section id="cargando-partida" class="capa"><p>DESPLEGANDO TROPAS…</p></section>
+
+<!-- HUD -->
+<div id="hud">
+  <div id="marcador">
+    <div class="eq aliados"><span class="nom" id="nom-a">ALIADOS</span><span id="pts-aliados">0</span></div>
+    <div class="medio"><span id="reloj">5:00</span><span id="limite">PRIMERO A 25</span></div>
+    <div class="eq enemigos"><span id="pts-enemigos">0</span><span class="nom" id="nom-e">ENEMIGOS</span></div>
+  </div>
+  <div id="mira"><i></i><i></i><i></i><i></i></div>
+  <div id="hitmarker"></div>
+  <div id="feed"></div>
+  <div id="centro"></div>
+  <div id="vineta"></div>
+  <div id="vida"><span class="etq">VIDA</span><span id="vida-num">100</span><div class="barra"><div id="vida-barra"></div></div></div>
+  <div id="municion"><span id="arma-nombre">CARABINA</span><div><span id="balas">30</span><span class="sep">/</span><span id="reserva">150</span></div><span id="recarga">RECARGANDO…</span></div>
+  <div id="veh-propio" hidden></div>
+  <div id="fps"></div>
+</div>
+
+<!-- Controles táctiles -->
+<div id="tactil">
+  <div id="joy-base"><div id="joy-palo"></div></div>
+  <button class="tbtn disparar" data-accion="disparar">FUEGO</button>
+  <button class="tbtn saltar" data-accion="saltar">SALTAR</button>
+  <button class="tbtn recargar" data-accion="recargar">R</button>
+  <button class="tbtn usar" data-accion="usar">USAR</button>
+  <button id="btn-pausa-tactil" class="tbtn pausa">II</button>
+</div>
+
+<!-- Pausa / fin -->
+<section id="pausa" class="capa oscura">
+  <h2>PAUSA</h2>
+  <button id="btn-continuar" class="boton">CONTINUAR</button>
+  <div class="sonido-panel">
+    <button id="btn-mute" class="boton chico secundario" data-sonido-alternar><span data-sonido-estado>SONIDO: SÍ</span></button>
+    <label class="vol">VOLUMEN <input id="vol" type="range" min="0" max="100" step="1" value="80" aria-label="Volumen"></label>
+  </div>
+  <button id="btn-salir" class="boton secundario">SALIR AL MENÚ</button>
+</section>
+<section id="fin" class="capa oscura">
+  <img class="logo chico" src="assets/img/logo_claro.png" alt="ECHO OF WAR">
+  <h2 id="fin-titulo">VICTORIA</h2>
+  <p id="fin-puntos"></p>
+  <p id="fin-stats"></p>
+  <p id="fin-rp"></p>
+  <button id="btn-revancha" class="boton">JUGAR DE NUEVO</button>
+  <button id="btn-menu" class="boton secundario">MENÚ</button>
+</section>
+
+<script type="module" src="src/main.js"></script>
+<script>
+// PWA: se registra solo en la web publicada (no en localhost, para no cachear versiones de desarrollo).
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname)) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>

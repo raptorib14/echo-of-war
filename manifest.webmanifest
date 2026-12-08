@@ -1,0 +1,17 @@
+{
+  "name": "ECHO OF WAR",
+  "short_name": "ECHO OF WAR",
+  "description": "Shooter 3D de equipos con vehículos, en el navegador.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#3A2A1E",
+  "background_color": "#DBCBA7",
+  "icons": [
+    { "src": "assets/img/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/img/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

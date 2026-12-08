@@ -1,0 +1,206 @@
+// ECHO OF WAR · arranque, menú, bucle y flujo de partida.
+import * as THREE from 'three';
+import { crearG } from './core.js';
+import { crearAmbiente } from './ambiente.js';
+import { crearMapa } from './mapa.js';
+import { crearInput } from './input.js';
+import { crearEfectos } from './efectos.js';
+import { crearHUD } from './hud.js';
+import { crearJugador } from './jugador.js';
+import { precargarSoldados } from './soldado.js';
+import { crearPartida } from './partida.js';
+import * as Bots from './bots.js';
+import * as Vehiculos from './vehiculos.js';
+import * as Zombies from './zombies.js';
+import * as Modos from './modos.js';
+import { crearPanelSandbox } from './sandbox.js';
+import { crearInvestigacion } from './investigacion.js';
+import { crearSelector, mapaGuardado } from './selector.js';
+import { crearAudio } from './audio.js';
+
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const canvas = $('lienzo');
+const G = crearG({ canvas, calidad: params.get('calidad') });
+document.body.classList.toggle('es-tactil', G.tactil);
+
+const MODOS = [
+  { id: 'tdm', nombre: 'TEAM DEATHMATCH', img: 'tarjeta-team-deathmatch', jugable: true, desc: 'Equipos contra equipos. Primero a 25 bajas.' },
+  { id: 'convoy', nombre: 'CONVOY HACK', img: 'tarjeta-convoy-hack', jugable: true, desc: 'Escoltá el convoy y hackeá las terminales antes de que se acabe el tiempo.' },
+  { id: 'zombies', nombre: 'ZOMBIES', img: 'tarjeta-zombies', jugable: true, desc: 'Oleadas de zombis cada vez más grandes.' },
+  { id: '25v25', nombre: '25 VS 25', img: 'tarjeta-25-vs-25', jugable: true, desc: 'Batalla grande por tickets.' },
+  { id: 'sandbox', nombre: 'SANDBOX', img: 'tarjeta-sandbox', jugable: true, desc: 'Sin reglas: generá bots, vehículos y zombis.' },
+];
+
+// ---------- Carga ----------
+THREE.DefaultLoadingManager.onProgress = (_u, cargados, total) => { $('carga-barra').style.transform = `scaleX(${cargados / total})`; };
+function redimensionar() {
+  const w = innerWidth, h = innerHeight;
+  G.renderer.setSize(w, h, false); G.camera.aspect = w / h;
+  G.camera.fov = w / h < 1 ? 78 : 68; G.camera.far = G.Q.lejos ?? 600; G.camera.updateProjectionMatrix();
+}
+addEventListener('resize', redimensionar); redimensionar();
+
+crearAmbiente(G);
+crearEfectos(G);
+crearInput(G, canvas);
+crearHUD(G);
+crearAudio(G);
+crearInvestigacion(G);
+let selector = null;
+
+let sesion = null; // { bots, vehiculos }
+let modoActual = 'tdm';
+/** Lugar libre junto al jugador para el vehículo elegido (a su derecha, izquierda, atrás o adelante). */
+function lugarVehiculo(j, tipo) {
+  const d = Vehiculos.TIPOS[tipo], dist = d.hz + 2.8, yaw = j.camara?.yaw ?? Math.PI / 2;
+  const f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  let mejor = null, mejorD = Infinity;
+  for (const dir of [r, r.clone().negate(), f.clone().negate(), f]) {
+    const p = j.posicion.clone().addScaledVector(dir, dist); p.y = G.colisiones.sueloEn(p.x, p.z, j.posicion.y + 0.5);
+    const q = p.clone(); G.colisiones.resolverCilindro(q, d.hx + 0.4, d.alto, d.paso);
+    const dd = q.distanceTo(p) + (G.mapa.limites.containsPoint(p) ? 0 : 99); if (dd < mejorD) { mejorD = dd; mejor = p; if (dd < 0.05) break; }
+  }
+  return { pos: mejor, yaw };
+}
+/** Carga el mapa pedido (destruye el anterior: nunca hay dos en memoria) y precompila sus shaders. */
+let cargaMapa = Promise.resolve();
+function cambiarMapa(id) {
+  cargaMapa = cargaMapa.catch(() => {}).then(async () => { if (G.mapa?.id === id) return; await crearMapa(G, id); G.renderer.compile(G.scene, G.camera); });
+  return cargaMapa;
+}
+async function iniciarPartida(modo = modoActual, { vehiculo = null, mapa = null } = {}) {
+  modoActual = modo; G.investigacion.nuevaPartida();
+  mapa = mapa ?? selector?.mapa ?? mapaGuardado();
+  if (vehiculo && !G.investigacion.puedeUsar(vehiculo, modo)) vehiculo = null; // solo lo investigado (en Sandbox, todo)
+  $('menu').classList.remove('visible'); $('fin').classList.remove('visible');
+  $('cargando-partida').classList.add('visible');
+  if (sesion) await terminarSesion();
+  if (G.mapa?.id !== mapa) await cambiarMapa(mapa);
+  const j = G.jugador ?? await crearJugador(G, { skin: 'oliva_h' });
+  for (const a of G.actores) if (a !== j) G.quitarActor(a);
+  G.modo = modo;
+  G.estado = 'jugando'; // crearPartida y los módulos esperan estado de juego
+  const p = G.puntoReaparicion('aliados');
+  j.revivir(p, Math.PI / 2); j.camara.yaw = Math.PI / 2; j.camara.pitch = -0.08; j.arma.reiniciar();
+  if (modo === 'zombies') {
+    j.revivir((G.mapa.zombies?.inicio ?? new THREE.Vector3()).clone(), Math.PI / 2); j.arma.reiniciar();
+    const propio = vehiculo ? { tipo: vehiculo, ...lugarVehiculo(j, vehiculo) } : null;
+    const [zombies, vehiculos] = await Promise.all([Zombies.iniciar(G, {}), propio ? Vehiculos.iniciar(G, { cantidad: 0, propio, permitido: G.investigacion.puedeUsar }) : null]);
+    sesion = { zombies, vehiculos };
+  } else {
+    const M = modo === 'convoy' ? await Modos.crearConvoy(G) : modo === '25v25' ? Modos.crear25(G) : modo === 'sandbox' ? Modos.crearSandbox(G) : null;
+    if (!M) crearPartida(G, { limite: 25, duracion: 300 });
+    if (M?.inicio) { j.revivir(M.inicio.pos, M.inicio.yaw); j.camara.yaw = M.inicio.yaw; }
+    const permitido = (id) => G.investigacion.puedeUsar(id, modo);
+    const nb = M?.bots ?? { enemigos: 5, aliados: 4 };
+    const [bots, vehiculos] = await Promise.all([Bots.iniciar(G, { ...nb, meta: M?.meta, punto: M?.punto }), Vehiculos.iniciar(G, { permitido, propio: vehiculo ? { tipo: vehiculo, ...lugarVehiculo(j, vehiculo) } : null })]);
+    sesion = { bots, vehiculos, modo: M };
+    if (modo === 'sandbox') sesion.panel = crearPanelSandbox(G, { Zombies, lugar: lugarVehiculo });
+  }
+  $('cargando-partida').classList.remove('visible');
+  G.hud.mostrar(true); $('tactil').classList.toggle('visible', G.tactil);
+  const titulos = { tdm: 'TEAM DEATHMATCH', convoy: 'CONVOY HACK · ESCOLTÁ EL CONVOY', '25v25': '25 VS 25', sandbox: 'SANDBOX' };
+  if (titulos[modo]) G.hud.mensaje(titulos[modo], 2.4);
+  if (!G.tactil) G.input.pedirBloqueo();
+}
+async function terminarSesion() {
+  sesion?.panel?.detener(); sesion?.bots?.detener(); sesion?.vehiculos?.detener(); sesion?.zombies?.detener(); if (G.ambiente.horaActual !== 'tarde') G.ambiente.hora('tarde'); G.partida?.detener?.(); sesion = null; G.partida = null;
+}
+function irAlMenu() {
+  terminarSesion(); G.estado = 'menu'; G.hud.mostrar(false);
+  $('tactil').classList.remove('visible'); $('pausa').classList.remove('visible'); $('fin').classList.remove('visible');
+  if (G.jugador) G.jugador.objeto.visible = false;
+  $('menu').classList.add('visible'); G.input.soltarBloqueo();
+}
+let tSoltado = -1e9; // el pointerlockchange de una pausa deliberada puede llegar tarde: no debe volver a pausar
+function pausar() { if (G.estado !== 'jugando') return; tSoltado = performance.now(); G.estado = 'pausa'; G.input.disparar = false; G.input.soltarBloqueo(); $('pausa').classList.add('visible'); }
+function continuar() { if (G.estado !== 'pausa') return; $('pausa').classList.remove('visible'); G.estado = 'jugando'; G.input.pedirBloqueo(); }
+
+G.on('input:bloqueo', ({ bloqueado }) => { if (!bloqueado && G.estado === 'jugando' && !G.tactil && !G.panelAbierto && performance.now() - tSoltado > 600) pausar(); });
+G.on('partida:fin', ({ ganador, puntos, oleadas, oleadaActual, bajas, cabezas, record, titulo, linea, stats }) => {
+  G.hud.mostrar(false); $('tactil').classList.remove('visible');
+  const yo = G.partida?.bajas.get(G.jugador.id);
+  if (titulo) { $('fin-titulo').textContent = titulo; $('fin-puntos').textContent = linea ?? ''; $('fin-stats').textContent = stats ?? ''; }
+  else if (ganador === 'zombies') {
+    $('fin-titulo').textContent = 'TE ALCANZARON';
+    $('fin-puntos').textContent = `SOBREVIVISTE ${oleadas} ${oleadas === 1 ? 'OLEADA' : 'OLEADAS'}`;
+    $('fin-stats').textContent = `Caíste en la oleada ${oleadaActual} · Zombis eliminados: ${bajas} · Tiros a la cabeza: ${cabezas} · Récord: ${record}`;
+  } else {
+    $('fin-titulo').textContent = ganador === 'aliados' ? 'VICTORIA' : ganador === 'enemigos' ? 'DERROTA' : 'EMPATE';
+    $('fin-puntos').textContent = `ALIADOS ${puntos.aliados} — ${puntos.enemigos} ENEMIGOS`;
+    $('fin-stats').textContent = `Tus bajas: ${yo?.bajas ?? 0} · Muertes: ${yo?.muertes ?? 0}`;
+  }
+  const rp = G.investigacion.resumenPartida();
+  $('fin-rp').textContent = `+${rp.rp} RP DE INVESTIGACIÓN · TENÉS ${G.investigacion.rp}${Object.keys(rp.detalle).length ? ' (' + Object.entries(rp.detalle).map(([k, v]) => `${k} ${v}`).join(' · ') + ')' : ''}`;
+  $('fin').classList.add('visible');
+});
+
+// ---------- Menú ----------
+function armarMenu() {
+  selector = crearSelector(G, { alComenzar: (modo, opc) => iniciarPartida(modo, opc), alElegirMapa: (id) => cambiarMapa(id) });
+  const cont = $('tarjetas');
+  for (const m of MODOS) {
+    const b = document.createElement('button');
+    b.className = `tarjeta ${m.jugable ? 'jugable' : 'bloqueada'}`; b.dataset.modo = m.id;
+    b.innerHTML = `<img src="assets/img/${m.img}.webp" alt="${m.nombre}" draggable="false">${m.jugable ? '<span class="sello jugar">JUGAR</span>' : '<span class="sello">PRÓXIMAMENTE</span>'}`;
+    b.setAttribute('aria-label', m.jugable ? `Jugar ${m.nombre}` : `${m.nombre}: próximamente`);
+    b.addEventListener('click', () => {
+      if (m.jugable) selector.abrirMapas(m.id);
+      else { b.classList.remove('sacudir'); void b.offsetWidth; b.classList.add('sacudir'); }
+    });
+    cont.append(b);
+  }
+  $('btn-continuar').addEventListener('click', continuar);
+  $('btn-salir').addEventListener('click', irAlMenu);
+  $('btn-revancha').addEventListener('click', () => { $('fin').classList.remove('visible'); selector.abrirSelector(modoActual); });
+  $('btn-menu').addEventListener('click', irAlMenu);
+  $('btn-pausa-tactil').addEventListener('click', pausar);
+  document.querySelectorAll('[data-sonido-alternar]').forEach((b) => b.addEventListener('click', () => { G.audio.desbloquear(); G.audio.alternarMute(); }));
+  $('vol').addEventListener('input', (e) => { G.audio.desbloquear(); G.audio.setVolumen(+e.target.value / 100); });
+  $('vol').addEventListener('keydown', (e) => e.stopPropagation()); // que las flechas no muevan al jugador
+  addEventListener('keydown', (e) => { if (e.code === 'KeyP' || (e.code === 'Escape' && G.tactil)) { if (G.estado === 'jugando') pausar(); else if (G.estado === 'pausa') continuar(); } });
+}
+
+// ---------- Bucle ----------
+const reloj = new THREE.Clock();
+let lento = 0, rapido = 0;
+const prBase = G.renderer.getPixelRatio();
+let prActual = prBase;
+function frame() {
+  const dt = Math.min(reloj.getDelta(), 0.05);
+  if (G.estado === 'jugando') G.tiempo += dt;
+  G._actualizar(dt);
+  if (G.estado === 'menu' || G.estado === 'cargando') {
+    const t = performance.now() / 1000 * 0.05;
+    const cm = G.mapa?.camaraMenu ?? { rx: 46, rz: 34, y: 19 };
+    G.camera.position.set(Math.cos(t) * cm.rx, cm.y, Math.sin(t) * cm.rz);
+    G.camera.lookAt(0, 2, 0); G.ambiente.seguir(new THREE.Vector3(Math.cos(t) * 20, 0, Math.sin(t) * 15));
+  }
+  G.renderer.render(G.scene, G.camera);
+  G.input.finFrame();
+  // Resolución dinámica: si cae de ~30 fps, bajamos el pixel ratio; si sobra, lo subimos.
+  if (G.fps && G.resolucionDinamica !== false) {
+    if (G.fps < 32) lento += dt; else lento = 0;
+    if (G.fps > 55) rapido += dt; else rapido = 0;
+    if (lento > 1.5 && prActual > 0.5) { prActual = Math.max(0.5, prActual - 0.1); G.renderer.setPixelRatio(prActual); redimensionar(); lento = 0; }
+    if (rapido > 4 && prActual < prBase) { prActual = Math.min(prBase, prActual + 0.1); G.renderer.setPixelRatio(prActual); redimensionar(); rapido = 0; }
+  }
+}
+
+async function arrancar() {
+  armarMenu();
+  G.renderer.setAnimationLoop(frame);
+  try {
+    await Promise.all([cambiarMapa(mapaGuardado()), precargarSoldados(G)]);
+  } catch (e) {
+    console.error(e); $('carga-texto').textContent = 'No se pudo cargar el juego. Recargá la página.'; return;
+  }
+  // (cambiarMapa ya compiló los shaders del mapa: evita tirones al empezar)
+  G.renderer.compile(G.scene, G.camera);
+  $('carga').classList.remove('visible');
+  G.estado = 'menu'; $('menu').classList.add('visible');
+  G.emit('listo', {});
+  if (params.get('auto')) iniciarPartida(MODOS.some((m) => m.id === params.get('auto') && m.jugable) ? params.get('auto') : 'tdm', { vehiculo: params.get('vehiculo'), mapa: mapaGuardado() });
+}
+arrancar();

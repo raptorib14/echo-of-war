@@ -1,0 +1,314 @@
+// ECHO OF WAR · núcleo compartido (window.G). Ver CONTRATO.md antes de tocar.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+export const PALETA = {
+  arena: '#DBCBA7', oliva: '#ABA77E', olivaClaro: '#C0B792', olivaOscuro: '#626450',
+  adobe: '#CDA672', adobeOscuro: '#B0875B', sombra: '#6C5D54', texto: '#3A2A1E', bruma: '#D5867E',
+};
+
+export const EQUIPOS = {
+  aliados: { nombre: 'ALIADOS', color: PALETA.oliva },
+  enemigos: { nombre: 'ENEMIGOS', color: PALETA.bruma },
+};
+
+// ---------- Bus de eventos ----------
+class Eventos {
+  constructor() { this.m = new Map(); }
+  on(ev, fn) { if (!this.m.has(ev)) this.m.set(ev, new Set()); this.m.get(ev).add(fn); return () => this.off(ev, fn); }
+  off(ev, fn) { this.m.get(ev)?.delete(fn); }
+  emit(ev, datos) {
+    const s = this.m.get(ev); if (!s) return;
+    for (const fn of [...s]) { try { fn(datos); } catch (e) { console.error(`[G] error en oyente de "${ev}"`, e); } }
+  }
+}
+
+// ---------- Materiales: un solo material con color por vértice ----------
+// Los GLB de viernes usan muchos materiales de color plano (sin texturas). Los
+// horneamos a color por vértice y fusionamos: 1 draw call por modelo en vez de ~70.
+const matCache = new Map();
+// FrontSide para sólidos (la mitad de trabajo de rasterizado); DoubleSide solo para hojas, telas y cercos.
+export function materialVertice({ dobleCara = false } = {}) {
+  const k = dobleCara ? 'ds' : 'fs';
+  if (!matCache.has(k)) {
+    // Lambert: mismo look mate low-poly que el PBR rough 0.85 de los GLB, mucho más barato en celulares.
+    matCache.set(k, new THREE.MeshLambertMaterial({ vertexColors: true, side: dobleCara ? THREE.DoubleSide : THREE.FrontSide }));
+  }
+  return matCache.get(k);
+}
+
+function geomConColor(mesh, matriz) {
+  let g = mesh.geometry.clone();
+  const keep = ['position', 'normal', 'skinIndex', 'skinWeight'];
+  for (const n of Object.keys(g.attributes)) if (!keep.includes(n)) g.deleteAttribute(n);
+  if (!g.index) {
+    const n = g.attributes.position.count; const idx = new Uint32Array(n);
+    for (let i = 0; i < n; i++) idx[i] = i; g.setIndex(new THREE.BufferAttribute(idx, 1));
+  }
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (matriz) g.applyMatrix4(matriz);
+  const c = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material)?.color ?? new THREE.Color(1, 1, 1);
+  const n = g.attributes.position.count; const col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return g;
+}
+
+/** Geometría fusionada (posición, normal, color) de todo lo que cuelga de `nodo`, en el espacio local de `nodo`. */
+export function geometriaFusionada(nodo) {
+  nodo.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(nodo.matrixWorld).invert();
+  const partes = [];
+  nodo.traverse((o) => {
+    if (o.isMesh) partes.push(geomConColor(o, new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)));
+  });
+  const g = mergeGeometries(partes, false);
+  partes.forEach((p) => p.dispose());
+  return g;
+}
+
+/** Fusiona en el lugar los SkinnedMesh de un personaje (comparten esqueleto) en uno solo. */
+function fusionarPersonaje(raiz) {
+  const skinned = []; raiz.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
+  if (skinned.length < 2) { skinned.forEach((s) => { s.geometry = geomConColor(s); s.material = materialVertice(); }); return; }
+  const base = skinned[0];
+  const g = mergeGeometries(skinned.map((s) => geomConColor(s)), false);
+  const nuevo = new THREE.SkinnedMesh(g, materialVertice());
+  nuevo.name = 'cuerpo_fusionado';
+  nuevo.position.copy(base.position); nuevo.quaternion.copy(base.quaternion); nuevo.scale.copy(base.scale);
+  base.parent.add(nuevo);
+  nuevo.bind(base.skeleton, base.bindMatrix);
+  skinned.forEach((s) => s.parent.remove(s));
+}
+
+// ---------- Colisiones (AABB) y rayos ----------
+const _v = new THREE.Vector3();
+class Colisiones {
+  constructor() { this.cajas = []; }
+  /** box: THREE.Box3 en mundo. opts: { duenio, bloqueaBalas=true, bloqueaPaso=true, material:'adobe'|'madera'|'metal'|'roca' } */
+  agregar(box, opts = {}) {
+    const c = { box, duenio: opts.duenio ?? null, bloqueaBalas: opts.bloqueaBalas ?? true, bloqueaPaso: opts.bloqueaPaso ?? true, material: opts.material ?? 'adobe' };
+    this.cajas.push(c); return c;
+  }
+  quitar(c) { const i = this.cajas.indexOf(c); if (i >= 0) this.cajas.splice(i, 1); }
+  /** Altura del piso bajo (x,z) para algo parado en y: la caja más alta cuyo techo esté a <= `paso` de y. */
+  sueloEn(x, z, y, paso = 0.55, radio = 0.2) {
+    let h = 0;
+    for (const c of this.cajas) {
+      if (!c.bloqueaPaso) continue; const b = c.box;
+      if (x + radio < b.min.x || x - radio > b.max.x || z + radio < b.min.z || z - radio > b.max.z) continue;
+      if (b.max.y <= y + paso && b.max.y > h) h = b.max.y;
+    }
+    return h;
+  }
+  /** Empuja un cilindro (pos = pies, radio, alto) fuera de las cajas. Modifica pos. Devuelve true si chocó. */
+  resolverCilindro(pos, radio, alto, paso = 0.55, ignorar = null) {
+    let choco = false;
+    for (let it = 0; it < 3; it++) {
+      let algo = false;
+      for (const c of this.cajas) {
+        if (!c.bloqueaPaso || (ignorar && c.duenio === ignorar)) continue; const b = c.box;
+        if (b.max.y <= pos.y + paso || b.min.y >= pos.y + alto) continue;
+        const cx = Math.max(b.min.x, Math.min(pos.x, b.max.x));
+        const cz = Math.max(b.min.z, Math.min(pos.z, b.max.z));
+        let dx = pos.x - cx, dz = pos.z - cz; const d2 = dx * dx + dz * dz;
+        if (d2 >= radio * radio) continue;
+        if (d2 > 1e-8) {
+          const d = Math.sqrt(d2); const emp = radio - d; pos.x += (dx / d) * emp; pos.z += (dz / d) * emp;
+        } else { // centro adentro de la caja: salir por el lado más cercano
+          const opciones = [[b.min.x - radio - pos.x, 0], [b.max.x + radio - pos.x, 0], [0, b.min.z - radio - pos.z], [0, b.max.z + radio - pos.z]];
+          opciones.sort((a, q) => Math.abs(a[0] + a[1]) - Math.abs(q[0] + q[1]));
+          pos.x += opciones[0][0]; pos.z += opciones[0][1];
+        }
+        algo = choco = true;
+      }
+      if (!algo) break;
+    }
+    return choco;
+  }
+}
+
+// Rayo contra AABB (método de slabs). Devuelve distancia o Infinity.
+function rayoCaja(o, d, b, max) {
+  if (b.isEmpty()) return Infinity; // una caja vacía (min=+∞, max=−∞) no debe tapar todos los rayos
+  let tmin = 0, tmax = max;
+  for (const ax of ['x', 'y', 'z']) {
+    if (Math.abs(d[ax]) < 1e-9) { if (o[ax] < b.min[ax] || o[ax] > b.max[ax]) return Infinity; continue; }
+    let t1 = (b.min[ax] - o[ax]) / d[ax], t2 = (b.max[ax] - o[ax]) / d[ax];
+    if (t1 > t2) [t1, t2] = [t2, t1];
+    tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return Infinity;
+  }
+  return tmin;
+}
+// Rayo contra cilindro vertical (actor). Devuelve distancia o Infinity.
+function rayoCilindro(o, d, base, radio, alto, max) {
+  const ox = o.x - base.x, oz = o.z - base.z;
+  const a = d.x * d.x + d.z * d.z; let t;
+  if (a < 1e-9) return Infinity;
+  const bq = 2 * (ox * d.x + oz * d.z), cq = ox * ox + oz * oz - radio * radio;
+  const disc = bq * bq - 4 * a * cq; if (disc < 0) return Infinity;
+  const s = Math.sqrt(disc); t = (-bq - s) / (2 * a); if (t < 0) t = (-bq + s) / (2 * a);
+  if (t < 0 || t > max) return Infinity;
+  const y = o.y + d.y * t; if (y < base.y || y > base.y + alto) return Infinity;
+  return t;
+}
+
+// ---------- G ----------
+/** Detecta GPU por software (SwiftShader, llvmpipe): ahí bajamos todo para sostener ~30 fps. */
+function gpuPorSoftware() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return /swiftshader|llvmpipe|software|basic render/i.test(r);
+  } catch { return false; }
+}
+
+// Presets: alta (PC con GPU), media (celular/tablet), baja (GPU por software o ?calidad=baja).
+export const CALIDADES = {
+  alta: { antialias: true, pixelRatio: 1.75, sombra: 2048, niebla: 230, sombraSuave: true },
+  media: { antialias: false, pixelRatio: 1.5, sombra: 1024, niebla: 200, sombraSuave: true },
+  // baja: sombras del mapa calculadas una sola vez (estáticas) + manchas de sombra bajo los soldados.
+  baja: { antialias: false, pixelRatio: 0.65, sombra: 2048, sombraEstatica: true, nieblaCerca: 22, niebla: 82, lejos: 88, sombraSuave: false },
+};
+
+export function crearG({ canvas, calidad: forzada } = {}) {
+  const ev = new Eventos();
+  const tactil = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+  const calidad = CALIDADES[forzada] ? forzada : (gpuPorSoftware() ? 'baja' : (tactil ? 'media' : 'alta'));
+  const Q = CALIDADES[calidad];
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.antialias, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, Q.pixelRatio));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = Q.sombraSuave ? THREE.PCFShadowMap : THREE.BasicShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 600);
+  const loader = new GLTFLoader();
+  const cacheGLB = new Map();
+  const actualizadores = new Set();
+  const colisiones = new Colisiones();
+
+  const G = {
+    THREE, version: '0.1.0', PALETA, EQUIPOS, tactil,
+    renderer, scene, camera, colisiones,
+    estado: 'cargando', // 'cargando' | 'menu' | 'jugando' | 'pausa' | 'fin'
+    modo: null,
+    tiempo: 0,
+    jugador: null,       // Soldado del jugador (ver soldado.js)
+    actores: [],         // todo lo que recibe daño: soldados, vehículos, bots
+    mapa: null,          // lo llena mapa.js: { raiz, spawns, puntosVehiculo, limites, ... }
+    partida: null,       // lo llena partida.js: { puntos:{aliados,enemigos}, limite, tiempoRestante, ... }
+    input: null,         // lo llena input.js
+    hud: null,           // lo llena hud.js
+    calidad, Q,
+
+    on: (e, f) => ev.on(e, f), off: (e, f) => ev.off(e, f), emit: (e, d) => ev.emit(e, d),
+
+    /** Registra fn(dt, t) para cada frame mientras G.estado === 'jugando'. Devuelve función para darse de baja. */
+    alActualizar(fn, { siempre = false } = {}) { const e = { fn, siempre }; actualizadores.add(e); return () => actualizadores.delete(e); },
+    _actualizar(dt) {
+      for (const e of [...actualizadores]) {
+        if (!e.siempre && G.estado !== 'jugando') continue;
+        try { e.fn(dt, G.tiempo); } catch (err) { console.error('[G] error en alActualizar', err); }
+      }
+    },
+
+    /** Carga un GLB una vez (cache) y devuelve { escena, animaciones } ORIGINAL. Para instancias usá G.instanciar*. */
+    cargarGLB(url) {
+      if (!cacheGLB.has(url)) cacheGLB.set(url, loader.loadAsync(url).then((g) => ({ escena: g.scene, animaciones: g.animations })));
+      return cacheGLB.get(url);
+    },
+    /** Suelta un GLB del caché y libera su geometría (p. ej. el kit del mapa que ya no se usa). */
+    async olvidarGLB(url) {
+      const p = cacheGLB.get(url); if (!p) return; cacheGLB.delete(url);
+      try { const { escena } = await p; escena.traverse((o) => { if (o.isMesh) o.geometry?.dispose(); }); } catch { /* nada */ }
+    },
+    /** Carga un modelo estático (vehículo, prop) y devuelve un Object3D nuevo, con materiales fusionados y sombras. */
+    async instanciarModelo(url, { fusionar = true, sombras = true } = {}) {
+      const { escena } = await G.cargarGLB(url);
+      let obj;
+      if (fusionar) {
+        // Fusiona por nodo hijo directo, para que las partes (torreta, ruedas) sigan siendo animables por nombre.
+        obj = new THREE.Group(); obj.name = escena.name;
+        const plantilla = escena.clone(true);
+        plantilla.updateMatrixWorld(true);
+        const raiz = plantilla.children.length === 1 && !plantilla.children[0].isMesh ? plantilla.children[0] : plantilla;
+        for (const hijo of raiz.children) {
+          let tieneMalla = false; hijo.traverse((o) => { if (o.isMesh) tieneMalla = true; }); if (!tieneMalla) continue;
+          const g = geometriaFusionada(hijo);
+          const m = new THREE.Mesh(g, materialVertice()); m.name = hijo.name;
+          m.position.copy(hijo.position); m.quaternion.copy(hijo.quaternion); m.scale.copy(hijo.scale);
+          obj.add(m);
+        }
+      } else obj = escena.clone(true);
+      obj.traverse((o) => { if (o.isMesh) { o.castShadow = sombras; o.receiveShadow = sombras; } });
+      return obj;
+    },
+    _fusionarPersonaje: fusionarPersonaje,
+
+    /** Rayo contra mapa y actores. opts: { max=200, ignorar: actor|null, soloMapa=false }.
+     *  Devuelve { dist, punto:Vector3, actor|null, caja|null, zona:'cabeza'|'cuerpo'|null } o null. */
+    rayo(origen, dir, { max = 200, ignorar = null, soloMapa = false } = {}) {
+      let mejor = Infinity, caja = null, actor = null;
+      for (const c of colisiones.cajas) {
+        if (!c.bloqueaBalas || (ignorar && c.duenio === ignorar)) continue;
+        const t = rayoCaja(origen, dir, c.box, Math.min(max, mejor));
+        if (t < mejor) { mejor = t; caja = c; }
+      }
+      if (!soloMapa) {
+        for (const a of G.actores) {
+          if (!a.vivo || a === ignorar || a.oculto) continue;
+          const t = a.rayo ? a.rayo(origen, dir, Math.min(max, mejor)) : rayoCilindro(origen, dir, a.posicion, a.radio, a.altura, Math.min(max, mejor));
+          if (t < mejor) { mejor = t; actor = a; caja = null; }
+        }
+      }
+      if (mejor === Infinity) return null;
+      const punto = new THREE.Vector3().copy(dir).multiplyScalar(mejor).add(origen);
+      let zona = null;
+      if (actor) zona = actor.esSoldado && punto.y > actor.posicion.y + actor.altura * 0.8 ? 'cabeza' : 'cuerpo';
+      if (caja?.duenio && caja.duenio.recibirDanio) actor = caja.duenio; // cajas de vehículos
+      return { dist: mejor, punto, actor, caja, zona };
+    },
+    /** ¿Hay línea de visión libre (solo mapa) entre a y b? */
+    hayVision(a, b) {
+      _v.subVectors(b, a); const d = _v.length(); if (d < 1e-3) return true; _v.divideScalar(d);
+      return !G.rayo(a, _v.clone(), { max: d, soloMapa: true });
+    },
+
+    registrarActor(a) { if (!G.actores.includes(a)) G.actores.push(a); return a; },
+    quitarActor(a) { const i = G.actores.indexOf(a); if (i >= 0) G.actores.splice(i, 1); },
+
+    /** Aplica daño. info: { atacante, arma, punto, zona }. Emite 'danio' y, si muere, 'muerte'. */
+    danio(objetivo, cantidad, info = {}) {
+      if (!objetivo || !objetivo.vivo || G.estado !== 'jugando') return;
+      if (info.atacante && info.atacante !== objetivo && info.atacante.equipo && info.atacante.equipo === objetivo.equipo) return; // sin fuego amigo
+      objetivo.vida = Math.max(0, objetivo.vida - cantidad);
+      objetivo.recibirDanio?.(cantidad, info);
+      G.emit('danio', { objetivo, cantidad, ...info });
+      if (objetivo.vida <= 0) {
+        objetivo.vivo = false; objetivo.morir?.(info);
+        G.emit('muerte', { objetivo, ...info });
+      }
+    },
+
+    /** Spawn libre (más lejos de enemigos vivos) para un equipo. */
+    puntoReaparicion(equipo) {
+      const lista = G.mapa?.spawns?.[equipo] ?? [new THREE.Vector3()];
+      let mejor = lista[0], mejorD = -1;
+      for (const p of lista) {
+        let dmin = Infinity;
+        for (const a of G.actores) if (a.vivo && a.equipo && a.equipo !== equipo) dmin = Math.min(dmin, a.posicion.distanceTo(p));
+        const score = dmin + Math.random() * 6;
+        if (score > mejorD) { mejorD = score; mejor = p; }
+      }
+      return mejor.clone();
+    },
+  };
+  window.G = G;
+  return G;
+}
