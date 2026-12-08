@@ -199,3 +199,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 .sb-grilla .boton { min-width: 0; width: 100%; font-size: 14px; padding: 8px 6px; }
 .sb-msg { margin: 0; font-size: 12px; letter-spacing: .05em; color: var(--oliva-claro); text-align: center; }
 @media (max-height: 520px) { #sandbox-panel { padding: 8px 10px; gap: 6px; } #sandbox-panel h3 { font-size: 20px; } .sb-grilla { gap: 5px; } .sb-grilla .boton { font-size: 12px; padding: 5px 4px; } #sandbox-panel > .boton { padding: 4px 20px; font-size: 14px; } }
+/* [Host] stats del nodo (velocidad · PV · arma). En celular, al lado del ícono para no sumar alto. */
+.nodo .nstats { color: var(--arena); opacity: .85; }
+@media (max-height: 520px) {
+  #inv-arbol { padding: 2px 6px 4px; }
+  .ramas .nodo { display: grid; grid-template-columns: 52px 1fr; column-gap: 6px; row-gap: 2px; align-items: center; }
+  .ramas .nodo .nimg { grid-row: 1 / span 2; grid-column: 1; }
+  .ramas .nodo h3 { grid-column: 2; grid-row: 1; align-self: end; }
+  .ramas .nodo .nstats { grid-column: 2; grid-row: 2; align-self: start; font-size: 8.5px; letter-spacing: .04em; line-height: 1.15; }
+  .ramas .nodo > small:not(.nstats), .ramas .nodo .prog, .ramas .nodo .nsello { grid-column: 1 / -1; }
+}
+/* [Host] 5 cartas (A PIE + 4 vehículos): centradas sin perder la primera si sobran, y en celular entran las 5. */
+#sel-cartas { justify-content: safe center; }
+@media (max-height: 520px) {
+  #sel-cartas { gap: 7px; padding: 4px 4px 8px; }
+  .vcarta { width: clamp(132px, calc((100vw - 60px) / 5), 220px); padding: 4px 5px 6px; }
+  .vcarta h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vcarta .stat { grid-template-columns: 50px 1fr auto; font-size: 9px; }
+}

@@ -11,7 +11,7 @@ import { NODOS, RECOMPENSAS } from './investigacion.js';
 import { MAPAS } from './mapa.js';
 
 const $ = (id) => document.getElementById(id);
-const IMG = { todoterreno: 'assets/img/veh-todoterreno.webp', tanque: 'assets/img/veh-tanque.webp', pie: 'assets/img/veh-pie.webp' };
+const IMG = { todoterreno: 'assets/img/veh-todoterreno.webp', tanque: 'assets/img/veh-tanque.webp', camion_artillado: 'assets/img/veh-camion-artillado.webp', tanque_pesado: 'assets/img/veh-tanque-pesado.webp', pie: 'assets/img/veh-pie.webp' };
 const CLAVE_ELECCION = 'eow_vehiculo', CLAVE_MAPA = 'eow_mapa';
 /** Último mapa elegido (localStorage), o el que pide ?mapa= en la URL. */
 export function mapaGuardado() {
@@ -23,7 +23,8 @@ const NOMBRES_MODO = { tdm: 'TEAM DEATHMATCH', convoy: 'CONVOY HACK', zombies: '
 function ficha(id) {
   if (id === 'pie') return { nombre: 'A PIE', detalle: 'Sin vehículo. Carabina y piernas.', vel: 0.28, res: 0.14, fuego: 'CARABINA', kmh: 22 };
   const d = TIPOS[id]; if (!d) return null;
-  return { nombre: d.nombre, detalle: d.torreta ? 'Torreta y cañón de área. Lento y muy blindado.' : 'Rápido y liviano. Sin arma.', vel: Math.min(1, d.velMax / 17), res: Math.min(1, d.vida / (d.blindaje < 0.3 ? 700 : 520)), fuego: d.torreta ? 'CAÑÓN' : 'SIN ARMA', kmh: Math.round(d.velMax * 3.6) };
+  // BLINDAJE = vida efectiva contra balas (vida / fracción que entra), en raíz para que se note la diferencia entre los cuatro.
+  return { nombre: d.nombre, detalle: d.desc, vel: Math.min(1, d.velMax / 17), res: Math.min(1, Math.max(0.08, Math.sqrt(d.vida / d.blindaje / 21700))), fuego: d.arma ?? 'SIN ARMA', kmh: Math.round(d.velMax * 3.6) };
 }
 const barra = (etq, v, txt) => `<div class="stat"><span>${etq}</span><i><b style="width:${Math.round(v * 100)}%"></b></i><em>${txt}</em></div>`;
 
@@ -104,7 +105,7 @@ export function crearSelector(G, { alComenzar, alElegirMapa }) {
     const req = n.req ? NODOS.find((x) => x.id === n.req) : null;
     return `<button class="nodo ${est} ${listo ? 'listo' : ''}" data-id="${n.id}" ${est === 'investigado' || est === 'futuro' ? 'aria-disabled="true"' : ''} title="${req && est === 'bloqueado' ? 'Requiere ' + req.nombre : ''}">
       <div class="nimg">${IMG[n.id] ? `<img src="${IMG[n.id]}" alt="" draggable="false">` : '<span class="interrogante">?</span>'}${est === 'bloqueado' || est === 'futuro' ? '<span class="candado" aria-hidden="true"></span>' : ''}</div>
-      <h3>${n.nombre}</h3>${n.base ? '<small>BASE</small>' : `<small>REQUIERE ${req.nombre}</small>`}
+      <h3>${n.nombre}</h3>${n.base ? '<small>BASE</small>' : `<small>REQUIERE ${req.nombre}</small>`}${TIPOS[n.id] ? `<small class="nstats">${Math.round(TIPOS[n.id].velMax * 3.6)} km/h · ${TIPOS[n.id].vida} PV · ${TIPOS[n.id].arma ?? 'SIN ARMA'}</small>` : ''}
       ${est === 'disponible' ? `<i class="prog"><b style="width:${Math.round(pct * 100)}%"></b></i>` : ''}${pie}</button>`;
   }
   function pintarArbol() {

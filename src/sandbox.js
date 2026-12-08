@@ -7,6 +7,7 @@ import * as THREE from 'three';
 const ACCIONES = [
   ['bot-enemigo', '+ BOT ENEMIGO'], ['bot-aliado', '+ BOT ALIADO'], ['zombi', '+ ZOMBI'],
   ['todoterreno', '+ TODOTERRENO'], ['tanque', '+ TANQUE'], ['bruto', '+ ZOMBI BRUTO'],
+  ['camion_artillado', '+ CAMIÓN ARTILLADO'], ['tanque_pesado', '+ TANQUE PESADO'],
   ['municion', 'MUNICIÓN INFINITA: NO'], ['hora', 'HORA: TARDE'], ['reset-inv', 'REINICIAR INVESTIGACIÓN'],
 ];
 const HORAS = ['tarde', 'mediodia', 'amanecer', 'noche'];
@@ -34,6 +35,8 @@ export function crearPanelSandbox(G, { Zombies, lugar }) {
     async bruto() { return zombi('bruto'); },
     async todoterreno() { return vehiculo('todoterreno'); },
     async tanque() { return vehiculo('tanque'); },
+    async camion_artillado() { return vehiculo('camion_artillado'); },
+    async tanque_pesado() { return vehiculo('tanque_pesado'); },
     municion() { const P = G.partida; P.municionInfinita = !P.municionInfinita; etiqueta('municion', `MUNICIÓN INFINITA: ${P.municionInfinita ? 'SÍ' : 'NO'}`); msg(P.municionInfinita ? 'Munición infinita activada.' : 'Munición normal.'); },
     hora() { const i = (HORAS.indexOf(G.ambiente.horaActual) + 1) % HORAS.length; G.ambiente.hora(HORAS[i]); etiqueta('hora', `HORA: ${NOMBRE_HORA[HORAS[i]]}`); msg(`Hora del día: ${NOMBRE_HORA[HORAS[i]]}.`); },
     'reset-inv'() {

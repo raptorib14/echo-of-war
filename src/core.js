@@ -85,30 +85,57 @@ function fusionarPersonaje(raiz) {
 // ---------- Colisiones (AABB) y rayos ----------
 const _v = new THREE.Vector3();
 class Colisiones {
-  constructor() { this.cajas = []; }
+  constructor() { this.cajas = []; this.bajos = []; }
   /** box: THREE.Box3 en mundo. opts: { duenio, bloqueaBalas=true, bloqueaPaso=true, material:'adobe'|'madera'|'metal'|'roca' } */
   agregar(box, opts = {}) {
     const c = { box, duenio: opts.duenio ?? null, bloqueaBalas: opts.bloqueaBalas ?? true, bloqueaPaso: opts.bloqueaPaso ?? true, material: opts.material ?? 'adobe' };
     this.cajas.push(c); return c;
   }
   quitar(c) { const i = this.cajas.indexOf(c); if (i >= 0) this.cajas.splice(i, 1); }
-  /** Altura del piso bajo (x,z) para algo parado en y: la caja más alta cuyo techo esté a <= `paso` de y. */
-  sueloEn(x, z, y, paso = 0.55, radio = 0.2) {
+  /** [Host] Utilería baja que los vehículos terrestres pueden pasar por encima (rocas, cajas, sacos…). La infantería
+   *  NO la usa: sus cajas siguen siendo las de `cajas`. Cada una: { tipo:'caja'|'domo', box (mundo), h (alto), cx, cz, rx, rz, margen }. */
+  agregarBajo(box, tipo) {
+    const h = box.max.y, rx = (box.max.x - box.min.x) / 2, rz = (box.max.z - box.min.z) / 2;
+    const e = { tipo, box, h, cx: (box.min.x + box.max.x) / 2, cz: (box.min.z + box.max.z) / 2, rx, rz, margen: 0.5 + h * 0.9 };
+    this.bajos.push(e); return e;
+  }
+  /** Altura (suave) de la utilería baja en (x,z) para un vehículo que trepa hasta `trepa`. Lo más alto no cuenta: es sólido. */
+  bajoEn(x, z, trepa) {
+    let h = 0;
+    for (const e of this.bajos) {
+      if (e.h > trepa + 0.01) continue;
+      let f;
+      if (e.tipo === 'domo') {
+        const dx = (x - e.cx) / e.rx, dz = (z - e.cz) / e.rz, r = Math.hypot(dx, dz); if (r >= 1) continue;
+        f = Math.min(1, (1 - r) / 0.6);
+      } else {
+        const dx = Math.max(e.box.min.x - x, 0, x - e.box.max.x), dz = Math.max(e.box.min.z - z, 0, z - e.box.max.z), d = Math.hypot(dx, dz); if (d >= e.margen) continue;
+        f = 1 - d / e.margen;
+      }
+      f = f * f * (3 - 2 * f); // smoothstep: sube y baja sin escalón
+      if (e.h * f > h) h = e.h * f;
+    }
+    return h;
+  }
+  /** Altura del piso bajo (x,z) para algo parado en y: la caja más alta cuyo techo esté a <= `paso` de y.
+   *  `trepa` > 0 (vehículos): las cajas marcadas `pasable` con alto <= trepa no cuentan (las cubre bajoEn). */
+  sueloEn(x, z, y, paso = 0.55, radio = 0.2, trepa = 0) {
     let h = 0;
     for (const c of this.cajas) {
-      if (!c.bloqueaPaso) continue; const b = c.box;
+      if (!c.bloqueaPaso) continue; if (trepa > 0 && c.pasable !== undefined && c.pasable <= trepa + 0.01) continue; const b = c.box;
       if (x + radio < b.min.x || x - radio > b.max.x || z + radio < b.min.z || z - radio > b.max.z) continue;
       if (b.max.y <= y + paso && b.max.y > h) h = b.max.y;
     }
     return h;
   }
   /** Empuja un cilindro (pos = pies, radio, alto) fuera de las cajas. Modifica pos. Devuelve true si chocó. */
-  resolverCilindro(pos, radio, alto, paso = 0.55, ignorar = null) {
+  resolverCilindro(pos, radio, alto, paso = 0.55, ignorar = null, trepa = 0) {
     let choco = false;
     for (let it = 0; it < 3; it++) {
       let algo = false;
       for (const c of this.cajas) {
         if (!c.bloqueaPaso || (ignorar && c.duenio === ignorar)) continue; const b = c.box;
+        if (trepa > 0 && c.pasable !== undefined && c.pasable <= trepa + 0.01) continue; // utilería baja: el vehículo la pasa por encima
         if (b.max.y <= pos.y + paso || b.min.y >= pos.y + alto) continue;
         const cx = Math.max(b.min.x, Math.min(pos.x, b.max.x));
         const cz = Math.max(b.min.z, Math.min(pos.z, b.max.z));

@@ -12,12 +12,12 @@
 // ======================================================================
 const CLAVE = 'eow_invest';
 
-/** Nodos del árbol. `id` coincide con la clave de TIPOS en vehiculos.js. `futuro: true` = todavía no existe el modelo. */
+/** Nodos del árbol. `id` coincide con la clave de TIPOS en vehiculos.js. (`futuro: true` = todavía no existe el modelo; hoy no hay ninguno.) */
 export const NODOS = [
   { id: 'todoterreno', nombre: 'TODOTERRENO', rama: 'RUEDAS', req: null, costo: 0, base: true },
-  { id: 'camion_artillado', nombre: 'CAMIÓN ARTILLADO', rama: 'RUEDAS', req: 'todoterreno', costo: 1400, futuro: true },
+  { id: 'camion_artillado', nombre: 'CAMIÓN ARTILLADO', rama: 'RUEDAS', req: 'todoterreno', costo: 1400 },
   { id: 'tanque', nombre: 'TANQUE', rama: 'BLINDADOS', req: 'todoterreno', costo: 600 },
-  { id: 'tanque_pesado', nombre: 'TANQUE PESADO', rama: 'BLINDADOS', req: 'tanque', costo: 1800, futuro: true },
+  { id: 'tanque_pesado', nombre: 'TANQUE PESADO', rama: 'BLINDADOS', req: 'tanque', costo: 1800 },
 ];
 
 /** Cuánto vale cada cosa. Una partida de TDM normal (≈8 bajas, victoria) ronda 250–300 RP: el segundo vehículo cuesta 2–3 partidas. */

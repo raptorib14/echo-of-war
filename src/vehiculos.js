@@ -23,20 +23,46 @@ export const TIPOS = {
     url: BASE + 'jeep.glb', nombre: 'TODOTERRENO', tipo: 'ruedas',
     vida: 260, blindaje: 0.75, // fracción del daño de bala que entra
     velMax: 17, velAtras: 6, acel: 9, freno: 24, roce: 2.2, giroMax: 0.55, batalla: 2.6,
-    hx: 1.08, hz: 2.2, alto: 1.5, paso: 0.6, tramos: 2,
+    hx: 1.08, hz: 2.2, alto: 1.5, paso: 0.6, trepa: 1.0, tramos: 2,
     camDist: 7.2, camAlto: 2.1, ruedas: true,
+    arma: null, desc: 'Rápido y liviano. Sin arma.',
   },
   tanque: {
     url: BASE + 'sandlaeufer_12.glb', nombre: 'TANQUE', tipo: 'orugas',
     vida: 700, blindaje: 0.12,
     velMax: 7.5, velAtras: 4, acel: 4.5, freno: 12, roce: 3.5, giroTanque: 1.05,
-    hx: 1.74, hz: 2.95, alto: 2.6, paso: 0.6, tramos: 3,
+    hx: 1.74, hz: 2.95, alto: 2.6, paso: 0.6, trepa: 1.3, tramos: 3,
     camDist: 10.5, camAlto: 3.4, torreta: true,
     canon: { recarga: 2.6, directo: 260, area: 115, radio: 5.5, alcance: 260 },
     torretaVel: 1.6, elevMin: -0.12, elevMax: 0.32,
+    arma: 'CAÑÓN', desc: 'Torreta y cañón de área. Lento y muy blindado.',
+  },
+  // [Host] Generados con tools/gen-vehiculos2.mjs a partir del kit (jeep + sandlaeufer_12).
+  camion_artillado: {
+    url: BASE + 'camion_artillado.glb', nombre: 'CAMIÓN ARTILLADO', tipo: 'ruedas',
+    vida: 480, blindaje: 0.4,
+    velMax: 13.5, velAtras: 5, acel: 6.5, freno: 18, roce: 2.6, giroMax: 0.5, batalla: 3.6,
+    hx: 1.2, hz: 3.25, alto: 2.3, paso: 0.6, trepa: 1.15, tramos: 3,
+    camDist: 9.5, camAlto: 3.0, ruedas: true, torreta: true,
+    // Autocañón doble: ráfaga rápida, cargador de 40, poco daño de área. Contra blindados pega ×(3·blindaje).
+    canon: { tipo: 'auto', recarga: 0.16, cargador: 40, recargaCargador: 3.5, directo: 30, directoVeh: 45, area: 14, radio: 1.8, alcance: 200, disp: 0.012 },
+    torretaVel: 3.4, elevMin: -0.18, elevMax: 0.5, explosion: 4.2,
+    arma: 'AUTOCAÑÓN', desc: 'Ruedas, blindaje medio y autocañón doble de tiro rápido.',
+  },
+  tanque_pesado: {
+    url: BASE + 'tanque_pesado.glb', nombre: 'TANQUE PESADO', tipo: 'orugas',
+    vida: 1300, blindaje: 0.06,
+    velMax: 5.2, velAtras: 2.8, acel: 3, freno: 9, roce: 4, giroTanque: 0.72,
+    hx: 2.1, hz: 3.55, alto: 2.9, paso: 0.6, trepa: 1.55, tramos: 3,
+    camDist: 12, camAlto: 3.9, torreta: true,
+    canon: { recarga: 4.5, directo: 430, area: 150, radio: 6.5, alcance: 280 },
+    torretaVel: 1.0, elevMin: -0.1, elevMax: 0.28, explosion: 6,
+    arma: 'CAÑÓN PESADO', desc: 'Lentísimo y casi indestructible. Cañón enorme de recarga lenta.',
   },
 };
-const REAPARICION = 15, ABANDONO = 60;
+// `trepa` = alto máximo de utilería baja que el vehículo pasa por encima (ver BAJOS en mapa.js). Por encima de eso es sólido.
+//   TODOTERRENO 1,0 m · CAMIÓN 1,15 m · TANQUE 1,3 m · TANQUE PESADO 1,55 m. Las cercas de madera las tumban los cuatro.
+const REAPARICION = 15, ABANDONO = 60, TILT_MAX = 0.5;
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q = new THREE.Quaternion();
@@ -63,8 +89,8 @@ async function plantilla(G, def) {
     escena.updateMatrixWorld(true);
     const raiz = escena.children.length === 1 && !escena.children[0].isMesh ? escena.children[0] : escena;
     const P = { def };
+    P.cuerpo = fusionarSin(raiz, [def.ruedas && 'ruedas', def.torreta && 'torreta'].filter(Boolean));
     if (def.ruedas) {
-      P.cuerpo = fusionarSin(raiz, ['ruedas']);
       const grupo = raiz.getObjectByName('ruedas');
       P.ruedas = grupo.children.map((r) => {
         const g = geometriaFusionada(r); g.computeBoundingBox();
@@ -74,7 +100,6 @@ async function plantilla(G, def) {
     }
     if (def.torreta) {
       const tor = raiz.getObjectByName('torreta'), can = tor.getObjectByName('canon');
-      P.cuerpo = fusionarSin(raiz, ['torreta']);
       P.torreta = { g: fusionarSin(tor, ['canon']), ...relativo(raiz, tor) };
       const gc = geometriaFusionada(can); gc.computeBoundingBox();
       P.canon = { g: gc, p: can.position.clone(), q: can.quaternion.clone(), boca: new THREE.Vector3(0, (gc.boundingBox.min.y + gc.boundingBox.max.y) / 2, gc.boundingBox.max.z) };
@@ -148,9 +173,12 @@ class Vehiculo {
       this.ruedas = P.ruedas.map((r) => {
         const piv = new THREE.Group(); piv.position.copy(r.p); piv.name = r.nombre;
         const m = malla(r.g, `${r.nombre}_malla`); piv.add(m); this.chasis.add(piv);
-        return { piv, m, radio: r.radio, delantera: r.delantera };
+        return { piv, m, radio: r.radio, delantera: r.delantera, base: r.p.y, lx: r.p.x, lz: r.p.z, susp: 0, h: 0 };
       });
     }
+    // Puntos de apoyo para la altura del piso: cada rueda, o 2 orugas × 5 estaciones. Con ellos se ajusta el plano del casco.
+    this.muestras = this.ruedas ? this.ruedas.map((r) => ({ lx: r.lx, lz: r.lz, h: 0 }))
+      : [-1, 1].flatMap((lado) => [-0.85, -0.425, 0, 0.425, 0.85].map((k) => ({ lx: lado * def.hx * 0.78, lz: k * def.hz, h: 0 })));
     if (P.torreta) {
       this.torreta = new THREE.Group(); this.torreta.name = 'torreta'; this.torreta.position.copy(P.torreta.p); this.torreta.quaternion.copy(P.torreta.q);
       this.torreta.add(malla(P.torreta.g, 'torreta_malla'));
@@ -159,7 +187,7 @@ class Vehiculo {
       this.canon.add(malla(P.canon.g, 'canon_malla'));
       this.boca = new THREE.Object3D(); this.boca.name = 'boca'; this.boca.position.copy(P.canon.boca); this.canon.add(this.boca);
       this.torreta.add(this.canon); this.chasis.add(this.torreta);
-      this.yawTorreta = 0; this.elev = 0;
+      this.yawTorreta = 0; this.elev = 0; this.balas = def.canon.cargador ?? 1;
     }
     if (G.Q.sombraEstatica) this.objeto.add(manchaVehiculo(def.hx, def.hz));
     this.tris = contarTris(this.objeto);
@@ -178,7 +206,43 @@ class Vehiculo {
   distanciaA(p) { const l = this.local(p); const ex = Math.max(0, Math.abs(l.x) - this.def.hx), ez = Math.max(0, Math.abs(l.z) - this.def.hz); return Math.hypot(ex, ez); }
   colocar(p, yaw) {
     this.posicion.copy(p); this.posicion.y = this.G.colisiones.sueloEn(p.x, p.z, p.y + 0.3, this.def.paso, 0.5);
-    this.yaw = yaw; this.vel = 0; this.vy = 0; this.objeto.rotation.set(0, yaw, 0); this.actualizarCajas();
+    this.yaw = yaw; this.vel = 0; this.vy = 0; this.objeto.rotation.set(0, yaw, 0);
+    this.ajustarAltura(0, true); this.actualizarCajas();
+  }
+  /** Altura del piso bajo un punto local del casco: escalones del mapa (sueloEn) y utilería baja que se trepa (bajoEn). */
+  alturaEn(lx, lz) {
+    const d = this.def, s = Math.sin(this.yaw), c = Math.cos(this.yaw), wx = this.posicion.x + lx * c + lz * s, wz = this.posicion.z - lx * s + lz * c, C = this.G.colisiones;
+    return Math.max(C.sueloEn(wx, wz, this.posicion.y, d.paso, 0.3, d.trepa), C.bajoEn(wx, wz, d.trepa));
+  }
+  /** Apoya el casco: altura de cada rueda/oruga → plano de mínimos cuadrados (cabeceo + alabeo) apoyado en el punto más alto;
+   *  altura y ángulos se mezclan con el tiempo (sin saltos) y cada rueda tiene su amortiguador. `snap` = sin transición. */
+  ajustarAltura(dt, snap = false) {
+    const M = this.muestras, n = M.length, d = this.def; let mx = 0, mz = 0, mh = 0;
+    for (const m of M) { m.h = this.alturaEn(m.lx, m.lz); mx += m.lx; mz += m.lz; mh += m.h; } mx /= n; mz /= n; mh /= n;
+    let sxz = 0, sxx = 0, szz = 0, sxh = 0, szh = 0;
+    for (const m of M) { const x = m.lx - mx, z = m.lz - mz; sxx += x * x; szz += z * z; sxh += x * (m.h - mh); szh += z * (m.h - mh); }
+    const lim = Math.tan(TILT_MAX), a = THREE.MathUtils.clamp(szz > 1e-6 ? szh / szz : 0, -lim, lim), b = THREE.MathUtils.clamp(sxx > 1e-6 ? sxh / sxx : 0, -lim, lim); // a = dh/dz (pendiente adelante), b = dh/dx
+    let yObj = -Infinity; for (const m of M) yObj = Math.max(yObj, m.h - a * m.lz - b * m.lx);
+    const objX = -Math.atan(a), objZ = Math.atan(b), y = this.posicion.y, k = snap ? 1 : Math.min(1, dt * 8);
+    if (!Number.isFinite(yObj)) yObj = y;
+    if (snap || yObj >= y) { // sube como mucho a 7 m/s: sin sacudón
+      this.posicion.y = snap ? yObj : y + Math.min(THREE.MathUtils.lerp(y, yObj, Math.min(1, dt * 20)) - y, 7 * dt); this.vy = 0; }
+    else { this.vy -= 22 * dt; this.posicion.y = Math.max(yObj, y + this.vy * dt); if (this.posicion.y === yObj) this.vy = 0; }
+    this.inclinacion.x += (objX - this.inclinacion.x) * k; this.inclinacion.z += (objZ - this.inclinacion.z) * k;
+    if (this.ruedas) { // amortiguador: la rueda sigue el piso aunque el casco vaya más arriba o más abajo
+      const ta = -Math.tan(this.inclinacion.x), tb = Math.tan(this.inclinacion.z);
+      this.ruedas.forEach((r, i) => { const dy = THREE.MathUtils.clamp(M[i].h - (this.posicion.y + ta * r.lz + tb * r.lx), -0.28, 0.2); r.susp = snap ? dy : r.susp + (dy - r.susp) * Math.min(1, dt * 12); r.piv.position.y = r.base + r.susp; });
+    }
+  }
+  /** Cercas de madera: las tumba el casco al pasar. */
+  aplastar() {
+    const A = this.G.mapa?.aplastables; if (!A?.length || Math.abs(this.vel) < 0.8) return;
+    for (const a of A) {
+      if (a.estado) continue;
+      const bx = a.box, cx = (bx.min.x + bx.max.x) / 2, cz = (bx.min.z + bx.max.z) / 2, lx = (bx.max.x - bx.min.x) / 2, lz = (bx.max.z - bx.min.z) / 2, along = lx > lz;
+      if (Math.hypot(cx - this.posicion.x, cz - this.posicion.z) > this.def.hz + 1.6) continue;
+      for (const t of [-0.8, 0, 0.8]) if (this.distanciaA(_a.set(cx + (along ? t : 0), 0, cz + (along ? 0 : t))) < 0.35) { this.G.mapa.aplastar(a); break; }
+    }
   }
   /** Una caja por tramo. OJO: una Box3 vacía NO sirve para "apagarla": rayoCaja (core) da distancia 0
    *  contra min=+∞/max=−∞ y taparía todos los rayos. Por eso al destruirse se quitan y al volver se agregan. */
@@ -207,7 +271,7 @@ class Vehiculo {
     const d = this.def, f = this.adelante, r = d.hx, off = Math.max(0, d.hz - d.hx), empuje = _c.set(0, 0, 0);
     for (const z of [off, 0, -off]) {
       _a.copy(this.posicion).addScaledVector(f, z); _b.copy(_a);
-      this.G.colisiones.resolverCilindro(_b, r, d.alto, d.paso, this);
+      this.G.colisiones.resolverCilindro(_b, r, d.alto, d.paso, this, d.trepa);
       _b.sub(_a); _b.y = 0;
       if (_b.lengthSq() > 1e-8) { this.posicion.add(_b); empuje.add(_b); }
     }
@@ -222,7 +286,7 @@ class Vehiculo {
    *  (sin emitir 'muerte': una baja es de un soldado, no de un vehículo vacío). */
   recibirDanio(cantidad, info = {}) {
     const pesado = info.arma === 'CAÑÓN' || info.arma === 'EXPLOSIÓN' || info.arma === 'ATROPELLO';
-    const real = pesado ? cantidad : cantidad * this.def.blindaje; // las balas casi no le hacen al blindado
+    const real = pesado ? cantidad : cantidad * (info.arma === 'AUTOCAÑÓN' ? Math.min(1, this.def.blindaje * 3) : this.def.blindaje); // las balas casi no le hacen al blindado
     this.vida = Math.min(this.vidaMax, this.vida + cantidad - real);
     if (this.vida <= 0) { this.vida = 1e-3; this.destruir(info); }
   }
@@ -232,7 +296,7 @@ class Vehiculo {
     // y con 0 emitiría 'muerte' del vehículo (feed duplicado y un punto regalado).
     const G = this.G; this.vivo = false; this.vida = Math.max(this.vida, 1e-3);
     const p = this.centro(new THREE.Vector3());
-    this.ex.lanzar(p, this.def.torreta ? 5 : 3.6);
+    this.ex.lanzar(p, this.def.explosion ?? (this.def.torreta ? 5 : 3.6));
     const c = this.conductor;
     if (c) {
       this.bajar(true);
@@ -247,7 +311,7 @@ class Vehiculo {
   }
   reaparecer() {
     this.vida = this.vidaMax; this.vivo = true; this.objeto.visible = true; this.equipo = null; this.abandono = 0;
-    if (this.torreta) { this.yawTorreta = 0; this.elev = 0; this.torreta.rotation.y = 0; this.canon.rotation.x = 0; }
+    if (this.torreta) { this.yawTorreta = 0; this.elev = 0; this.balas = this.def.canon.cargador ?? 1; this.torreta.rotation.y = 0; this.canon.rotation.x = 0; }
     this.registrarCajas(); this.colocar(this.casa.pos, this.casa.yaw); this.asentar();
     this.G.emit('vehiculo:reaparicion', { vehiculo: this });
   }
@@ -325,21 +389,15 @@ class Vehiculo {
       const frontal = -empuje.clone().normalize().dot(f) * Math.sign(this.vel || 1);
       if (frontal > 0.5) { this.vel *= -0.15; if (this.conductor === G.jugador) this.sacudida = Math.min(0.35, this.sacudida + 0.12); } else this.vel *= Math.max(0, 1 - dt * 3);
     }
-    // Suelo e inclinación (4 puntos del casco)
-    const s = Math.sin(this.yaw), c = Math.cos(this.yaw), y = this.posicion.y, px = this.posicion.x, pz = this.posicion.z;
-    const suelo = (lx, lz) => G.colisiones.sueloEn(px + lx * c + lz * s, pz - lx * s + lz * c, y, d.paso, 0.3);
-    const hF = suelo(0, d.hz * 0.8), hB = suelo(0, -d.hz * 0.8), hL = suelo(d.hx * 0.8, 0), hR = suelo(-d.hx * 0.8, 0), hC = suelo(0, 0);
-    const objetivoY = Math.max(hC, (hF + hB) / 2, (hL + hR) / 2);
-    if (objetivoY >= y) { this.posicion.y = THREE.MathUtils.lerp(y, objetivoY, Math.min(1, dt * 14)); this.vy = 0; }
-    else { this.vy -= 22 * dt; this.posicion.y = Math.max(objetivoY, y + this.vy * dt); if (this.posicion.y === objetivoY) this.vy = 0; }
-    this.inclinacion.x += (-Math.atan2(hF - hB, d.hz * 1.6) - this.inclinacion.x) * Math.min(1, dt * 8);
-    this.inclinacion.z += (Math.atan2(hL - hR, d.hx * 1.6) - this.inclinacion.z) * Math.min(1, dt * 8);
+    // Suelo, utilería baja e inclinación (altura por rueda/oruga, ver ajustarAltura)
+    this.ajustarAltura(dt);
     this.retroceso = Math.max(0, this.retroceso - dt * 3);
     this.chasis.rotation.set(this.inclinacion.x - this.retroceso * 0.05, 0, this.inclinacion.z);
     this.objeto.rotation.set(0, this.yaw, 0);
     // Ruedas
     if (this.ruedas) for (const r of this.ruedas) { r.m.rotation.x += (this.vel * dt) / r.radio; if (r.delantera) r.piv.rotation.y = this.giroVis; }
     this.actualizarCajas();
+    this.aplastar();
     this.atropellar(dt);
     // Torreta y cañón
     if (this.torreta) this.apuntar(dt, maneja && this.conductor === G.jugador);
@@ -396,6 +454,7 @@ class Vehiculo {
   }
   disparar() {
     const G = this.G, k = this.def.canon, c = this.conductor;
+    if (k.tipo === 'auto') return this.dispararAuto();
     this.recarga = k.recarga; this.retroceso = 1; if (c === G.jugador) this.sacudida = 0.45;
     this.objeto.updateMatrixWorld(true);
     const boca = this.boca.getWorldPosition(new THREE.Vector3());
@@ -417,6 +476,35 @@ class Vehiculo {
     danioArea(G, centro, k.radio, k.area, info, this, golpeado);
     return hit;
   }
+  /** [Host] Autocañón (CAMIÓN ARTILLADO): tiro rápido alternando caños, cargador y recarga larga. */
+  dispararAuto() {
+    const G = this.G, k = this.def.canon, c = this.conductor;
+    this.balas = (this.balas ?? k.cargador) - 1;
+    this.recarga = this.balas > 0 ? k.recarga : k.recargaCargador;
+    if (this.balas <= 0) this.balas = k.cargador; // el cargador se completa al terminar la recarga larga
+    this.retroceso = 0.35; if (c === G.jugador) this.sacudida = Math.min(0.2, this.sacudida + 0.06);
+    this.objeto.updateMatrixWorld(true);
+    this._cano = (this._cano ?? 0) ^ 1;
+    const boca = this.boca.getWorldPosition(new THREE.Vector3());
+    const q = this.canon.getWorldQuaternion(_q);
+    boca.add(_a.set(this._cano ? 0.1 : -0.1, 0, 0).applyQuaternion(q));
+    const dir = new THREE.Vector3((Math.random() - 0.5) * 2 * k.disp, (Math.random() - 0.5) * 2 * k.disp, 1).applyQuaternion(q).normalize();
+    const hit = G.rayo(boca, dir, { max: k.alcance, ignorar: this });
+    const fin = hit ? hit.punto.clone() : dir.clone().multiplyScalar(k.alcance).add(boca);
+    G.efectos?.fogonazo(boca); G.efectos?.trazadora(boca, fin);
+    G.emit('disparo', { tirador: c, origen: boca.clone(), destino: fin.clone(), arma: 'AUTOCAÑÓN', vehiculo: this });
+    if (!hit) return null;
+    const info = { atacante: c, arma: 'AUTOCAÑÓN', punto: fin.clone(), zona: hit.zona ?? 'cuerpo' };
+    let golpeado = null;
+    if (hit.actor && hit.actor !== this) {
+      golpeado = hit.actor;
+      G.danio(golpeado, golpeado.esVehiculo ? k.directoVeh : k.directo, info);
+      if (c === G.jugador && golpeado.equipo && golpeado.equipo !== c.equipo) G.emit('jugador:acierto', { zona: info.zona, actor: golpeado });
+    }
+    G.efectos?.impacto(fin, hit.caja?.material ?? 'roca', 3);
+    danioArea(G, fin.clone().addScaledVector(dir, -0.3), k.radio, k.area, info, this, golpeado);
+    return hit;
+  }
 
   // ---- cámara de persecución (la usa jugador.js vía actualizarCamara y el bucle propio) ----
   actualizarCamara(_dt, _camera, _input, _cam) { this._camara(0); }
@@ -425,7 +513,7 @@ class Vehiculo {
     cam.pitch = THREE.MathUtils.clamp(cam.pitch, -0.55, 0.42);
     if (dt > 0) {
       if (I.mirar.dx || I.mirar.dy) this._tMirar = 0; else this._tMirar += dt;
-      if (d.tipo === 'ruedas' && this._tMirar > 1.2 && Math.abs(this.vel) > 2) {
+      if (d.tipo === 'ruedas' && !d.torreta && this._tMirar > 1.2 && Math.abs(this.vel) > 2) {
         cam.yaw += angulo(this.yaw - cam.yaw) * Math.min(1, dt * 2.2); // la cámara vuelve atrás del vehículo
         cam.pitch += (-0.16 - cam.pitch) * Math.min(1, dt * 1.5);
       }
@@ -494,7 +582,10 @@ function crearUI(G) {
         nombre.textContent = `${maneja.nombre} · ${tecla} BAJAR`;
         const f = Math.max(0, maneja.vida / maneja.vidaMax);
         relleno.style.transform = `scaleX(${f})`; relleno.style.background = f < 0.35 ? 'var(--oxido,#C06143)' : 'var(--oliva-claro,#C0B792)';
-        arma.textContent = maneja.torreta ? (maneja.recarga > 0 ? 'CAÑÓN · CARGANDO…' : 'CAÑÓN LISTO') : `${Math.round(Math.abs(maneja.vel) * 3.6)} KM/H`;
+        const k = maneja.def.canon, an = maneja.def.arma ?? 'CAÑÓN';
+        arma.textContent = !maneja.torreta ? `${Math.round(Math.abs(maneja.vel) * 3.6)} KM/H`
+          : k.tipo === 'auto' ? (maneja.recarga > k.recarga + 0.05 ? `${an} · RECARGANDO…` : `${an} · ${maneja.balas}/${k.cargador}`)
+          : (maneja.recarga > 0 ? `${an} · CARGANDO…` : `${an} LISTO`);
       }
     },
     quitar() { cont.remove(); },
@@ -508,6 +599,7 @@ export async function iniciar(G, opciones = {}) {
   const explosiones = crearExplosiones(G);
   const api = { vehiculos, lista: vehiculos, detener };
   G.vehiculos = api; // shim para bots.js y pruebas (ver NOTAS-GEMINI.md)
+  G.mapa?.reiniciarProps?.(); // cercas tumbadas de la partida anterior vuelven a estar paradas
   const desactivado = params.get('vehiculos') === '0' || opciones.cantidad === 0;
   if (!desactivado) {
     const puntos = (G.mapa?.puntosVehiculo ?? []).filter((p) => !p.fueraDeLimite);
@@ -553,6 +645,7 @@ export async function iniciar(G, opciones = {}) {
     }
     for (const v of vehiculos) v.actualizar(dt);
     explosiones.actualizar(dt);
+    G.mapa?.actualizarProps?.(dt);
     const mio = j?.enVehiculo && vehiculos.includes(j.enVehiculo) ? j.enVehiculo : null;
     if (mio) j.posicion.copy(mio.posicion); // el soldado viaja con el vehículo (spawns, distancias)
     ui.actualizar(cerca, mio);

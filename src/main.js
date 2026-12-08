@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { crearG } from './core.js';
 import { crearAmbiente } from './ambiente.js';
-import { crearMapa } from './mapa.js';
+import { crearMapa, distRuta } from './mapa.js';
 import { crearInput } from './input.js';
 import { crearEfectos } from './efectos.js';
 import { crearHUD } from './hud.js';
@@ -51,17 +51,33 @@ let selector = null;
 
 let sesion = null; // { bots, vehiculos }
 let modoActual = 'tdm';
-/** Lugar libre junto al jugador para el vehículo elegido (a su derecha, izquierda, atrás o adelante). */
+/** Lugar libre junto al jugador para el vehículo elegido. Prueba varios lados, distancias y dos orientaciones, y mide
+ *  cuánto empujaría el mapa al CASCO entero (3 círculos a lo largo del eje, igual que vehiculos.js): con vehículos largos
+ *  (camión, tanque pesado) un solo círculo en el centro dejaba elegir lugares donde después el mapa lo corría 10 m. */
 function lugarVehiculo(j, tipo) {
-  const d = Vehiculos.TIPOS[tipo], dist = d.hz + 2.8, yaw = j.camara?.yaw ?? Math.PI / 2;
-  const f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)), r = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-  let mejor = null, mejorD = Infinity;
-  for (const dir of [r, r.clone().negate(), f.clone().negate(), f]) {
-    const p = j.posicion.clone().addScaledVector(dir, dist); p.y = G.colisiones.sueloEn(p.x, p.z, j.posicion.y + 0.5);
-    const q = p.clone(); G.colisiones.resolverCilindro(q, d.hx + 0.4, d.alto, d.paso);
-    const dd = q.distanceTo(p) + (G.mapa.limites.containsPoint(p) ? 0 : 99); if (dd < mejorD) { mejorD = dd; mejor = p; if (dd < 0.05) break; }
+  const d = Vehiculos.TIPOS[tipo], base = j.camara?.yaw ?? Math.PI / 2, off = Math.max(0, d.hz - d.hx);
+  const q = new THREE.Vector3(), c = new THREE.Vector3(); const ruta = G.mapa.convoy?.ruta;
+  let mejor = null, mejorYaw = base, mejorD = Infinity;
+  for (const dist of [d.hx + 2.4, d.hz + 2.8, d.hz + 5.5]) for (let k = 0; k < 8; k++) for (const giro of [0, Math.PI / 2]) {
+    const a = base - Math.PI / 2 + (k * Math.PI) / 4, yaw = base + giro; // k=0 → a la derecha, como antes
+    const p = j.posicion.clone().add(new THREE.Vector3(Math.sin(a) * dist, 0, Math.cos(a) * dist)); p.y = G.colisiones.sueloEn(p.x, p.z, j.posicion.y + 0.5);
+    const f = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    // el jugador no puede quedar adentro del casco
+    const dx = j.posicion.x - p.x, dz = j.posicion.z - p.z, lx = dx * Math.cos(yaw) - dz * Math.sin(yaw), lz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    if (Math.hypot(Math.max(0, Math.abs(lx) - d.hx), Math.max(0, Math.abs(lz) - d.hz)) < 1.0) continue;
+    let empuje = G.mapa.limites.containsPoint(p) ? 0 : 99;
+    const L = G.mapa.limites;
+    for (const z of [off, 0, -off]) {
+      c.copy(p).addScaledVector(f, z); q.copy(c); G.colisiones.resolverCilindro(q, d.hx, d.alto, d.paso); empuje += q.distanceTo(c);
+      if (c.x < L.min.x + d.hx || c.x > L.max.x - d.hx || c.z < L.min.z + d.hx || c.z > L.max.z - d.hx) empuje += 5;
+      if (ruta) empuje += Math.max(0, d.hx + 2.5 - distRuta(c.x, c.z, ruta)); // no estacionar sobre el camino del convoy
+      for (const pv of G.mapa.puntosVehiculo ?? []) empuje += Math.max(0, d.hx + 5 - Math.hypot(c.x - pv.pos.x, c.z - pv.pos.z)); // ni encima de los vehículos del mapa (todavía no tienen cajas)
+    }
+    const puntaje = empuje + dist * 0.15 + k * 0.001 + (giro ? 0.05 : 0);
+    if (puntaje < mejorD) { mejorD = puntaje; mejor = p; mejorYaw = yaw; }
+    if (empuje < 0.02 && mejor === p) break;
   }
-  return { pos: mejor, yaw };
+  return { pos: mejor, yaw: mejorYaw };
 }
 /** Carga el mapa pedido (destruye el anterior: nunca hay dos en memoria) y precompila sus shaders. */
 let cargaMapa = Promise.resolve();

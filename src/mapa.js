@@ -25,6 +25,11 @@ const COLISION = {
   toldo: null, arbusto_seco: null, piso_calle: null, piso_arena: null, techo_plano: null, techo_madera: null,
   escalera_madera: null, vasija: null, piso: null, roca_chica: null, arbusto: null, ruta_recta: null, ruta_curva: null, ruta_cruce: null, ruta_rampa: null, senal: null, guardarrail: null,
 };
+// [Host] Utilería baja que los vehículos terrestres pasan por encima (cada vehículo con su `trepa`, ver vehiculos.js).
+//  'caja'  = prisma con falda suave; 'domo' = roca redondeada; 'aplastable' = se rompe al pasarle (cerca de madera).
+//  Todo lo demás (edificios, paredes, palmeras, agujas, mesetas, acantilados, roca_grande de 2,1 m) sigue siendo sólido.
+//  La infantería NO se entera: sus cajas (colisiones.cajas) y su sueloEn son las de siempre. roca_chica no tiene colisión a pie.
+const BAJOS = { caja: 'caja', cajas_pila: 'caja', barril: 'caja', barriles: 'caja', sacos_arena: 'caja', rampa_cobertura: 'caja', vasija: 'domo', roca_chica: 'domo', roca_mediana: 'domo', roca_grande: 'domo', cerca_madera: 'aplastable' };
 const DOBLE_CARA = new Set(['palmera', 'arbusto_seco', 'toldo', 'puesto_mercado', 'cerca_madera', 'escalera_madera', 'senal', 'guardarrail']);
 const MATERIAL_IMPACTO = { caja: 'madera', cajas_pila: 'madera', barril: 'madera', barriles: 'madera', cerca_madera: 'madera', sacos_arena: 'arena', palmera: 'madera' };
 
@@ -49,7 +54,7 @@ function sinFondo(g, tambienLados = false) {
 }
 
 /** Distancia en el plano de (x,z) a una polilínea [[x,z],…]. */
-function distRuta(x, z, ruta) {
+export function distRuta(x, z, ruta) {
   let d = Infinity;
   for (let i = 0; i < ruta.length - 1; i++) {
     const [ax, az] = ruta[i], [bx, bz] = ruta[i + 1], vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz;
@@ -65,6 +70,7 @@ export function destruirMapa(G) {
   M.raiz.traverse((o) => { if (o.isMesh) { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m?.map?.dispose(); m?.dispose(); }); } });
   for (const p of Object.values(M.piezas)) p.g.dispose();
   for (const c of M.colisionadores) G.colisiones.quitar(c);
+  G.colisiones.bajos.length = 0;
   for (const o of M.extras ?? []) if (o.userData.colision) G.colisiones.quitar(o.userData.colision);
   G.mapa = null;
 }
@@ -92,6 +98,7 @@ export async function crearMapa(G, id = 'pueblo') {
   const zonas = new Map(); // clave -> [geometrías]
   const colisionadores = [];
   const conteo = {};
+  const bajosMapa = [], aplastables = [];
   const ocupado = []; // [{ nombre, box }] huella de cada pieza con volumen (para validar la ruta del convoy)
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
   const kitBase = id === 'canon' ? 'canon' : 'pueblo';
@@ -104,6 +111,17 @@ export async function crearMapa(G, id = 'pueblo') {
     const s = opts.escala ?? [1, 1, 1];
     m4.compose(new THREE.Vector3(x, opts.y ?? 0, z), q, new THREE.Vector3(...s));
     conteo[nombre] = (conteo[nombre] ?? 0) + 1;
+    const baja = BAJOS[nombre];
+    const wBaja = baja ? p.g.boundingBox.clone().applyMatrix4(m4) : null;
+    if (baja && baja !== 'aplastable') bajosMapa.push(G.colisiones.agregarBajo(wBaja, baja));
+    if (baja === 'aplastable' && !opts.sinColision) { // malla propia (no se funde en la zona) para poder tumbarla
+      const mesh = new THREE.Mesh(p.g, materialVertice({ dobleCara: true })); mesh.name = `${nombre}_aplastable`;
+      mesh.position.set(x, opts.y ?? 0, z); mesh.quaternion.copy(q); mesh.scale.set(...s); mesh.castShadow = mesh.receiveShadow = true; raiz.add(mesh);
+      const col = G.colisiones.agregar(wBaja, { material: MATERIAL_IMPACTO[nombre] ?? 'madera' }); col.pasable = 0; colisionadores.push(col);
+      if (w0(wBaja)) ocupado.push({ nombre, box: wBaja });
+      aplastables.push({ mesh, col, altoOrig: wBaja.max.y, estado: 0, t: 0, box: wBaja });
+      return;
+    }
     const g = p.g.clone().applyMatrix4(m4);
     // Zonas chicas para que la cámara y la sombra descarten lo que no ven.
     const clave = opts.zona ?? (kit === 'canon' ? `canon${Math.floor(x / 24)}_${Math.floor(z / 24)}` : `p${Math.floor(x / 12)}_${Math.floor(z / 12)}`);
@@ -116,9 +134,12 @@ export async function crearMapa(G, id = 'pueblo') {
     if (locales === 'rampa') { rampaEscalones(m4); return; }
     for (const b of locales) {
       const w = b.clone().applyMatrix4(m4);
-      colisionadores.push(G.colisiones.agregar(w, { material: MATERIAL_IMPACTO[nombre] ?? (kit === 'canon' ? 'roca' : 'adobe') }));
+      const col = G.colisiones.agregar(w, { material: MATERIAL_IMPACTO[nombre] ?? (kit === 'canon' ? 'roca' : 'adobe') });
+      if (baja && baja !== 'aplastable') col.pasable = w.max.y; // los vehículos que trepen hasta ese alto la pasan por encima
+      colisionadores.push(col);
     }
   }
+  const w0 = (b) => b.max.y > 0.2;
   /** La rampa del cañón (8×8, 4 m arriba en z local −4) como escalones de 0,4 m: se sube caminando (sueloEn). */
   function rampaEscalones(mat) {
     const n = 10;
@@ -197,6 +218,20 @@ export async function crearMapa(G, id = 'pueblo') {
     zombies: datos.zombies, // { inicio, puntos }
     camaraMenu: datos.camaraMenu,
     alturaSuelo: (x, z, y = 0) => G.colisiones.sueloEn(x, z, y),
+    bajos: bajosMapa, aplastables,
+    /** [Host] Un vehículo pasó por encima de una pieza aplastable: se tumba (queda a 15 cm) y deja de frenar balas altas y pasos. */
+    aplastar(a) {
+      if (a.estado) return; a.estado = 1; a.t = 0; a.col.box.max.y = 0.15; a.col.bloqueaBalas = false;
+      G.efectos?.impacto(new THREE.Vector3((a.box.min.x + a.box.max.x) / 2, 0.5, (a.box.min.z + a.box.max.z) / 2), 'madera', 14);
+    },
+    /** Anima la caída y devuelve cuántas piezas siguen animándose. */
+    actualizarProps(dt) {
+      for (const a of aplastables) if (a.estado === 1) { a.t = Math.min(1, a.t + dt / 0.28); const k = a.t * a.t; a.mesh.scale.y = 1 - 0.86 * k; a.mesh.rotation.z = 0; if (a.t >= 1) a.estado = 2; }
+    },
+    /** Vuelve a poner las piezas aplastadas (nueva partida en el mismo mapa). */
+    reiniciarProps() {
+      for (const a of aplastables) if (a.estado) { a.estado = 0; a.t = 0; a.mesh.scale.y = 1; a.col.box.max.y = a.altoOrig; a.col.bloqueaBalas = true; }
+    },
   };
   G.ambiente?.refrescarSombra?.();
   G.emit('mapa:listo', { id });
