@@ -7,7 +7,8 @@ import * as THREE from 'three';
 const ACCIONES = [
   ['bot-enemigo', '+ BOT ENEMIGO'], ['bot-aliado', '+ BOT ALIADO'], ['zombi', '+ ZOMBI'],
   ['todoterreno', '+ TODOTERRENO'], ['tanque', '+ TANQUE'], ['bruto', '+ ZOMBI BRUTO'],
-  ['camion_artillado', '+ CAMIÓN ARTILLADO'], ['tanque_pesado', '+ TANQUE PESADO'],
+  ['camion_artillado', '+ CAMIÓN ARTILLADO'], ['tanque_pesado', '+ TANQUE PESADO'], ['tanque_ligero', '+ TANQUE LIGERO'],
+  ['blindado', '+ BLINDADO (APC)'], ['antiaereo', '+ ANTIAÉREO'], ['helicoptero', '+ HELICÓPTERO'], ['avion', '+ AVIÓN (EN EL AIRE)'],
   ['municion', 'MUNICIÓN INFINITA: NO'], ['hora', 'HORA: TARDE'], ['reset-inv', 'REINICIAR INVESTIGACIÓN'],
 ];
 const HORAS = ['tarde', 'mediodia', 'amanecer', 'noche'];
@@ -37,6 +38,11 @@ export function crearPanelSandbox(G, { Zombies, lugar }) {
     async tanque() { return vehiculo('tanque'); },
     async camion_artillado() { return vehiculo('camion_artillado'); },
     async tanque_pesado() { return vehiculo('tanque_pesado'); },
+    async tanque_ligero() { return vehiculo('tanque_ligero'); },
+    async blindado() { return vehiculo('blindado'); },
+    async antiaereo() { return vehiculo('antiaereo'); },
+    async helicoptero() { return vehiculo('helicoptero'); },
+    async avion() { return vehiculo('avion'); }, // aparece volando en el borde con vos adentro (ver vehiculos.js generar)
     municion() { const P = G.partida; P.municionInfinita = !P.municionInfinita; etiqueta('municion', `MUNICIÓN INFINITA: ${P.municionInfinita ? 'SÍ' : 'NO'}`); msg(P.municionInfinita ? 'Munición infinita activada.' : 'Munición normal.'); },
     hora() { const i = (HORAS.indexOf(G.ambiente.horaActual) + 1) % HORAS.length; G.ambiente.hora(HORAS[i]); etiqueta('hora', `HORA: ${NOMBRE_HORA[HORAS[i]]}`); msg(`Hora del día: ${NOMBRE_HORA[HORAS[i]]}.`); },
     'reset-inv'() {
@@ -59,7 +65,7 @@ export function crearPanelSandbox(G, { Zombies, lugar }) {
   }
   async function vehiculo(tipo) {
     if (generados >= MAX.vehiculos) return msg(`Máximo ${MAX.vehiculos} vehículos generados.`);
-    const l = lugar(j(), tipo); const v = await G.vehiculos.generar(tipo, l.pos, l.yaw); if (v) { generados++; msg(`${v.nombre} generado al lado tuyo.`); }
+    const l = lugar(j(), tipo); const v = await G.vehiculos.generar(tipo, l.pos, l.yaw); if (v) { generados++; msg(v.def.tipo === 'avion' ? `${v.nombre} volando: ya estás adentro.` : `${v.nombre} generado al lado tuyo.`); if (v.def.tipo === 'avion') abrir(false); }
   }
   function etiqueta(id, t) { const b = panel.querySelector(`[data-sb="${id}"]`); if (b) b.textContent = t; }
 

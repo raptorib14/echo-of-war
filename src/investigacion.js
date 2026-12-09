@@ -18,6 +18,13 @@ export const NODOS = [
   { id: 'camion_artillado', nombre: 'CAMIÓN ARTILLADO', rama: 'RUEDAS', req: 'todoterreno', costo: 1400 },
   { id: 'tanque', nombre: 'TANQUE', rama: 'BLINDADOS', req: 'todoterreno', costo: 600 },
   { id: 'tanque_pesado', nombre: 'TANQUE PESADO', rama: 'BLINDADOS', req: 'tanque', costo: 1800 },
+  // [Host] Vehículos 3 (modelos del paquete PHANOX). Costos: el ligero es el paso barato después del todoterreno;
+  // el APC sigue al camión; el antiaéreo pide el ligero; los aéreos son la rama cara (heli → avión).
+  { id: 'blindado', nombre: 'BLINDADO DE TRANSPORTE', rama: 'RUEDAS', req: 'camion_artillado', costo: 1600 },
+  { id: 'tanque_ligero', nombre: 'TANQUE LIGERO', rama: 'LIGEROS', req: 'todoterreno', costo: 450 },
+  { id: 'antiaereo', nombre: 'ANTIAÉREO', rama: 'LIGEROS', req: 'tanque_ligero', costo: 1300 },
+  { id: 'helicoptero', nombre: 'HELICÓPTERO DE ATAQUE', rama: 'AÉREOS', req: 'todoterreno', costo: 2200 },
+  { id: 'avion', nombre: 'AVIÓN DE ATAQUE', rama: 'AÉREOS', req: 'helicoptero', costo: 3000 },
 ];
 
 /** Cuánto vale cada cosa. Una partida de TDM normal (≈8 bajas, victoria) ronda 250–300 RP: el segundo vehículo cuesta 2–3 partidas. */

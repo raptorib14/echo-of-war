@@ -88,7 +88,7 @@ class Colisiones {
   constructor() { this.cajas = []; this.bajos = []; }
   /** box: THREE.Box3 en mundo. opts: { duenio, bloqueaBalas=true, bloqueaPaso=true, material:'adobe'|'madera'|'metal'|'roca' } */
   agregar(box, opts = {}) {
-    const c = { box, duenio: opts.duenio ?? null, bloqueaBalas: opts.bloqueaBalas ?? true, bloqueaPaso: opts.bloqueaPaso ?? true, material: opts.material ?? 'adobe' };
+    const c = { box, duenio: opts.duenio ?? null, bloqueaBalas: opts.bloqueaBalas ?? true, bloqueaPaso: opts.bloqueaPaso ?? true, material: opts.material ?? 'adobe', limite: !!opts.limite };
     this.cajas.push(c); return c;
   }
   quitar(c) { const i = this.cajas.indexOf(c); if (i >= 0) this.cajas.splice(i, 1); }

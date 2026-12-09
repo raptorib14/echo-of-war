@@ -195,7 +195,7 @@ export async function crearMapa(G, id = 'pueblo') {
   const L = datos.limites;
   for (const b of [CAJA(L.min.x - 2, -5, L.min.z - 2, L.min.x, 30, L.max.z + 2), CAJA(L.max.x, -5, L.min.z - 2, L.max.x + 2, 30, L.max.z + 2),
     CAJA(L.min.x, -5, L.min.z - 2, L.max.x, 30, L.min.z), CAJA(L.min.x, -5, L.max.z, L.max.x, 30, L.max.z + 2)])
-    colisionadores.push(G.colisiones.agregar(b, { bloqueaBalas: false }));
+    colisionadores.push(G.colisiones.agregar(b, { bloqueaBalas: false, limite: true })); // [Host] `limite`: los aéreos no chocan con esto (tienen su propio borde)
 
   G.scene.add(raiz);
   const extras = [];

@@ -1,6 +1,6 @@
 // ECHO OF WAR · service worker simple: guarda todo para jugar sin internet.
 // Rutas relativas al scope (GitHub Pages sirve bajo /echo-of-war/).
-const VERSION = 'eow-960b70b574';
+const VERSION = 'eow-c9f9beae0b';
 const ARCHIVOS = [
  "./",
  "assets/img/icono-25-vs-25.png",
@@ -19,8 +19,13 @@ const ARCHIVOS = [
  "assets/img/tarjeta-sandbox.webp",
  "assets/img/tarjeta-team-deathmatch.webp",
  "assets/img/tarjeta-zombies.webp",
+ "assets/img/veh-antiaereo.webp",
+ "assets/img/veh-avion.webp",
+ "assets/img/veh-blindado.webp",
  "assets/img/veh-camion-artillado.webp",
+ "assets/img/veh-helicoptero.webp",
  "assets/img/veh-pie.webp",
+ "assets/img/veh-tanque-ligero.webp",
  "assets/img/veh-tanque-pesado.webp",
  "assets/img/veh-tanque.webp",
  "assets/img/veh-todoterreno.webp",
@@ -34,9 +39,14 @@ const ARCHIVOS = [
  "assets/modelos/soldado_oliva_h.glb",
  "assets/modelos/soldado_oliva_m.glb",
  "assets/modelos/vehiculos/camion_artillado.glb",
+ "assets/modelos/vehiculos/donnerkeil_30.glb",
+ "assets/modelos/vehiculos/duenenwolf_21.glb",
+ "assets/modelos/vehiculos/himmelsfeger_35.glb",
  "assets/modelos/vehiculos/jeep.glb",
  "assets/modelos/vehiculos/sandlaeufer_12.glb",
- "assets/modelos/vehiculos/tanque_pesado.glb",
+ "assets/modelos/vehiculos/sandviper_50.glb",
+ "assets/modelos/vehiculos/tiger.glb",
+ "assets/modelos/vehiculos/wustenmaus_128.glb",
  "css/estilo.css",
  "fonts/Anton-Regular.ttf",
  "index.html",

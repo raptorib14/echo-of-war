@@ -57,7 +57,7 @@ export class Nav {
   actualizarDinamicos(vehiculos) {
     this.dyn.fill(0);
     for (const v of vehiculos ?? []) {
-      if (!v.vivo) continue;
+      if (!v.vivo || v.enAire) continue; // [Host] un aéreo en vuelo no tapa el camino
       for (const e of v.cajas ?? []) { const b = e.box; if (!b.isEmpty()) this.marcar(this.dyn, b.min.x - 0.3, b.min.z - 0.3, b.max.x + 0.3, b.max.z + 0.3); }
     }
   }
@@ -250,7 +250,7 @@ export async function iniciar(G, opciones = {}) {
   }
   function esquivarVehiculos(b, mov) {
     for (const v of vehiculosDe()) {
-      if (!v.vivo || Math.abs(v.vel) < 2.5) continue;
+      if (!v.vivo || v.enAire || Math.abs(v.vel) < 2.5) continue;
       const l = v.local(b.posicion); const haciaMi = Math.sign(v.vel) * l.z;
       if (haciaMi > 0 && haciaMi < 14 && Math.abs(l.x) < v.def.hx + 1.6) {
         const lado = l.x >= 0 ? 1 : -1; const s = Math.sin(v.yaw), c = Math.cos(v.yaw);

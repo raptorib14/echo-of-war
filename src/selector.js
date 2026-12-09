@@ -11,7 +11,7 @@ import { NODOS, RECOMPENSAS } from './investigacion.js';
 import { MAPAS } from './mapa.js';
 
 const $ = (id) => document.getElementById(id);
-const IMG = { todoterreno: 'assets/img/veh-todoterreno.webp', tanque: 'assets/img/veh-tanque.webp', camion_artillado: 'assets/img/veh-camion-artillado.webp', tanque_pesado: 'assets/img/veh-tanque-pesado.webp', pie: 'assets/img/veh-pie.webp' };
+const IMG = { todoterreno: 'assets/img/veh-todoterreno.webp', tanque: 'assets/img/veh-tanque.webp', camion_artillado: 'assets/img/veh-camion-artillado.webp', tanque_pesado: 'assets/img/veh-tanque-pesado.webp', tanque_ligero: 'assets/img/veh-tanque-ligero.webp', blindado: 'assets/img/veh-blindado.webp', antiaereo: 'assets/img/veh-antiaereo.webp', helicoptero: 'assets/img/veh-helicoptero.webp', avion: 'assets/img/veh-avion.webp', pie: 'assets/img/veh-pie.webp' };
 const CLAVE_ELECCION = 'eow_vehiculo', CLAVE_MAPA = 'eow_mapa';
 /** Último mapa elegido (localStorage), o el que pide ?mapa= en la URL. */
 export function mapaGuardado() {

@@ -219,7 +219,8 @@ export async function iniciar(G, opciones = {}) {
   function pasoZombi(z, dt) {
     const ia = z.ia; z.aturdido -= dt; z.espera -= dt;
     d.subVectors(J.posicion, z.posicion); d.y = 0; const V = J.enVehiculo?.vivo ? J.enVehiculo : null; // [Host] si maneja, los zombis atacan al vehículo
-    const dist = V ? V.distanciaA(z.posicion) + 0.3 : d.length();
+    const enAlto = V?.def?.aereo && V.posicion.y - z.posicion.y > 2.5; // [Host] a un aéreo en vuelo no lo alcanzan: lo siguen por abajo
+    const dist = V ? V.distanciaA(z.posicion) + 0.3 + (enAlto ? 50 : 0) : d.length();
     // objetivo de movimiento
     let mx = 0, mz = 0, mover = false;
     if (J.vivo) {
@@ -249,7 +250,7 @@ export async function iniciar(G, opciones = {}) {
       z.ataque -= dt;
       if (z.ataque <= 0 && J.vivo && (!J.oculto || V)) {
         d.subVectors(J.posicion, z.posicion); d.y = 0;
-        if (V) { if (V.distanciaA(z.posicion) < z.alcance + 0.35) { G.emit('zombi:ataque', { zombi: z }); G.danio(V, z.danio, { atacante: z, arma: 'garras', punto: V.posicion, zona: 'cuerpo' }); } }
+        if (V) { if (!enAlto && V.distanciaA(z.posicion) < z.alcance + 0.35) { G.emit('zombi:ataque', { zombi: z }); G.danio(V, z.danio, { atacante: z, arma: 'garras', punto: V.posicion, zona: 'cuerpo' }); } }
         else if (d.length() < z.alcance + 0.35 && Math.abs(J.posicion.y - z.posicion.y) < 1.7) { G.emit('zombi:ataque', { zombi: z }); G.danio(J, z.danio, { atacante: z, arma: 'garras', punto: J.posicion, zona: 'cuerpo' }); }
       }
     } else if (J.vivo && (!J.oculto || V) && dist < z.alcance && z.espera <= 0 && (V || Math.abs(J.posicion.y - z.posicion.y) < 1.7)) { z.ataque = 0.45; z.espera = 1.0 + Math.random() * 0.3; }

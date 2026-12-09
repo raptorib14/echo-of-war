@@ -82,6 +82,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 .tbtn.recargar { right: 140px; bottom: 150px; width: 54px; height: 54px; font-size: 20px; }
 .tbtn.usar { right: 36px; bottom: 30px; width: 66px; height: 66px; font-size: 13px; }
 .tbtn.pausa { left: 50%; top: 64px; transform: translateX(-50%); width: 40px; height: 40px; font-size: 14px; border-radius: 8px; }
+/* [Host] Aéreos: gatillo 2 + palanca vertical (altura del heli / gas del avión). Sólo se ven piloteando. */
+.tbtn.disparar2, #palanca { display: none; }
+#tactil.aereo .tbtn.disparar2 { display: block; right: 140px; bottom: 34px; width: 76px; height: 76px; font-size: 12px; background: rgba(192,97,67,.7); color: #fff6e6; }
+#tactil.aereo .tbtn.saltar, #tactil.aereo .tbtn.recargar { display: none; }
+#tactil.aereo #palanca { display: block; position: absolute; left: max(10px, env(safe-area-inset-left)); top: 22%; bottom: 14%; width: 52px; border: 3px solid var(--texto); border-radius: 10px; background: rgba(219,203,167,.35); touch-action: none; }
+#palanca-txt { position: absolute; top: -22px; left: 0; right: 0; text-align: center; font-size: 13px; letter-spacing: .1em; color: var(--arena, #DBCBA7); text-shadow: 0 2px 0 rgba(58,42,30,.6); pointer-events: none; }
+#palanca-mango { position: absolute; left: 4px; right: 4px; height: 28px; bottom: calc(50% - 14px); border-radius: 6px; background: rgba(192,97,67,.9); border: 2px solid var(--texto); pointer-events: none; }
 .es-tactil #vida { bottom: auto; top: max(12px, env(safe-area-inset-top)); left: 12px; } .es-tactil #vida .barra { width: 140px; }
 .es-tactil #municion { bottom: auto; top: 62px; right: 14px; } .es-tactil #balas { font-size: 32px; }
 .es-tactil #feed { top: 72px; right: auto; left: 12px; align-items: flex-start; }
@@ -216,4 +223,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
   .vcarta { width: clamp(132px, calc((100vw - 60px) / 5), 220px); padding: 4px 5px 6px; }
   .vcarta h3 { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vcarta .stat { grid-template-columns: 50px 1fr auto; font-size: 9px; }
+}
+/* [Host] Vehículos 3: 4 ramas (RUEDAS, BLINDADOS, LIGEROS, AÉREOS) en grilla 2×2 al lado del nodo base. Entra en PC y en 844×390. */
+#inv-arbol .ramas { display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 4px; align-items: center; }
+#inv-arbol .ramas .nodo { width: clamp(120px, 13.5vw, 190px); gap: 3px; }
+#inv-arbol .ramas .nimg { aspect-ratio: 2.4 / 1; }
+@media (max-height: 520px) {
+  #inv-arbol .ramas { column-gap: 8px; row-gap: 2px; }
+  #inv-arbol .ramas .nimg { aspect-ratio: 1; }
+  #inv-arbol .ramas .nodo { width: clamp(128px, 18.5vw, 170px); padding: 3px 5px 4px; row-gap: 1px; }
+  #inv-arbol .raiz .nodo { width: clamp(100px, 13vw, 130px); }
+  #inv-arbol .raiz { padding-right: 12px; } #inv-arbol .raiz::after { width: 12px; } .flecha { width: 14px; }
 }
