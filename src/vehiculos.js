@@ -35,6 +35,7 @@ export const TIPOS = {
     camDist: 10.5, camAlto: 3.4, torreta: true,
     canon: { recarga: 2.6, directo: 260, area: 115, radio: 5.5, alcance: 260 },
     torretaVel: 1.6, elevMin: -0.12, elevMax: 0.32,
+    ametr: { boca: [0.42, 0.12, 1.25], recarga: 0.1, cargador: 120, recargaCargador: 3.5, directo: 14, directoVeh: 10, alcance: 180, disp: 0.014, armaDanio: 'AMETRALLADORA' }, // [Host] coaxial
     arma: 'CAÑÓN', desc: 'Torreta y cañón de área. Lento y muy blindado.',
   },
   // [Host] Generados con tools/gen-vehiculos2.mjs a partir del kit (jeep + sandlaeufer_12).
@@ -58,6 +59,7 @@ export const TIPOS = {
     camDist: 12, camAlto: 3.9, torreta: true,
     canon: { recarga: 4.5, directo: 430, area: 150, radio: 6.5, alcance: 280 },
     torretaVel: 1.0, elevMin: -0.1, elevMax: 0.28, explosion: 6,
+    ametr: { boca: [0.5, 0.15, 1.45], recarga: 0.09, cargador: 150, recargaCargador: 4, directo: 15, directoVeh: 10, alcance: 190, disp: 0.012, armaDanio: 'AMETRALLADORA' }, // [Host] coaxial
     arma: 'CAÑÓN PESADO', desc: 'Lentísimo y casi indestructible. Cañón enorme de recarga lenta.',
   },
   // ---- [Host] Vehículos 3 — modelos del paquete de arte PHANOX (alemanes) ----
@@ -69,6 +71,7 @@ export const TIPOS = {
     camDist: 9.5, camAlto: 3.1, torreta: true,
     canon: { recarga: 1.15, directo: 130, area: 55, radio: 3.5, alcance: 220 },
     torretaVel: 2.4, elevMin: -0.14, elevMax: 0.35, explosion: 4.2,
+    ametr: { boca: [0.38, 0.1, 1.1], recarga: 0.085, cargador: 100, recargaCargador: 3, directo: 12, directoVeh: 9, alcance: 160, disp: 0.016, armaDanio: 'AMETRALLADORA' }, // [Host] coaxial
     arma: 'CAÑÓN LIGERO', desc: 'Rápido y ágil. Cañón chico de recarga rápida; blindaje liviano.',
   },
   blindado: { // Sandviper 50 — APC de ruedas
@@ -266,6 +269,14 @@ class Vehiculo {
       this.canonBase = P.canon.p.clone();
       this.canon.add(malla(P.canon.g, 'canon_malla'));
       this.boca = new THREE.Object3D(); this.boca.name = 'boca'; this.boca.position.copy(P.canon.boca); this.canon.add(this.boca);
+      if (def.ametr) { // [Host] ametralladora coaxial: sale de la torreta, al lado del cañón, y apunta igual que él
+        this.bocaAmetr = new THREE.Object3D(); this.bocaAmetr.name = 'boca_ametralladora'; this.bocaAmetr.position.set(...def.ametr.boca); this.canon.add(this.bocaAmetr);
+        const largo = 0.55 * (def.escala ?? 1), geoM = new THREE.CylinderGeometry(0.035, 0.045, largo, 6).rotateX(Math.PI / 2); // cañito visible
+        const canito = new THREE.Mesh(geoM, new THREE.MeshStandardMaterial({ color: 0x2b2a26, roughness: 0.6, metalness: 0.5 })); canito.name = 'ametralladora_coaxial';
+        canito.position.copy(this.bocaAmetr.position); canito.position.z -= largo / 2; canito.castShadow = false; this.canon.add(canito);
+        this.bocaAmetr.userData.largo = largo;
+        this.municionAmetr = def.ametr.cargador; this.recargaAmetr = 0;
+      }
       this.torreta.add(this.canon); this.chasis.add(this.torreta);
       this.yawTorreta = 0; this.elev = 0; this.balas = def.canon.cargador ?? 1;
     }
@@ -555,6 +566,23 @@ class Vehiculo {
     this.canon.position.copy(this.canonBase); this.canon.position.z -= this.retroceso * 0.35;
     this.recarga = Math.max(0, this.recarga - dt);
     if (controla && G.input.disparar && this.recarga <= 0) this.disparar();
+    if (d.ametr) this.actualizarAmetr(dt, controla);
+  }
+  /** [Host] Ametralladora coaxial de los tanques: clic derecho / Q (celular: botón AMETR.). Cinta con recarga al vaciarse. */
+  actualizarAmetr(dt, controla) {
+    const G = this.G, k = this.def.ametr;
+    if (this.recargaAmetr > 0) { this.recargaAmetr -= dt; if (this.recargaAmetr <= 0) { this.recargaAmetr = 0; if (this.municionAmetr <= 0) this.municionAmetr = k.cargador; } }
+    if (!controla || !G.input.disparar2 || this.recargaAmetr > 0 || this.municionAmetr <= 0) return;
+    this.municionAmetr--;
+    this.recargaAmetr = this.municionAmetr > 0 ? k.recarga : k.recargaCargador;
+    this.objeto.updateMatrixWorld(true);
+    const boca = this.bocaAmetr.getWorldPosition(new THREE.Vector3());
+    const q = this.canon.getWorldQuaternion(_q), dir = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+    // que converja en el punto que marca el cañón (el caño coaxial está corrido unos cm)
+    const h = G.rayo(this.boca.getWorldPosition(_d), dir, { max: k.alcance, ignorar: this });
+    if (h) dir.subVectors(h.punto, boca).normalize();
+    dir.x += (Math.random() - 0.5) * 2 * k.disp; dir.y += (Math.random() - 0.5) * 2 * k.disp; dir.z += (Math.random() - 0.5) * 2 * k.disp; dir.normalize();
+    this.tiroRapido(boca, dir, k);
   }
   disparar() {
     const G = this.G, k = this.def.canon, c = this.conductor;
@@ -644,7 +672,8 @@ class Vehiculo {
   /** Empuja `pos` fuera de las cajas del mapa (como resolverCilindro) sin contar el límite invisible ni sus propias cajas. */
   empujeAereo(pos) {
     const d = this.def, r = d.radioChoque, alto = d.alto * 0.8; let choco = false;
-    for (const c of this.G.colisiones.cajas) {
+    const lista = []; this.G.colisiones.cerca(pos.x - r - 0.1, pos.z - r - 0.1, pos.x + r + 0.1, pos.z + r + 0.1, (c) => lista.push(c));
+    for (const c of lista) {
       if (!c.bloqueaPaso || c.limite || c.duenio === this) continue; const b = c.box;
       if (b.max.y <= pos.y + 0.25 || b.min.y >= pos.y + alto) continue;
       const cx = Math.max(b.min.x, Math.min(pos.x, b.max.x)), cz = Math.max(b.min.z, Math.min(pos.z, b.max.z));
@@ -897,6 +926,8 @@ function crearUI(G) {
     actualizar(cerca, maneja) {
       const modo = maneja?.def.aereo ? maneja.def.tipo : ''; // [Host] controles táctiles de vuelo
       if (modo !== modoTactil) { modoTactil = modo; const t = document.getElementById('tactil'); t?.classList.toggle('aereo', !!modo); t?.classList.toggle('heli', modo === 'helicoptero'); t?.classList.toggle('avion', modo === 'avion'); G.input.alVolar?.(maneja); }
+      const tact = document.getElementById('tactil'), co = !!maneja?.def.ametr; // [Host] botón AMETR. sólo piloteando un tanque con coaxial
+      if (tact && tact.classList.contains('coaxial') !== co) { tact.classList.toggle('coaxial', co); const b2 = tact.querySelector('.tbtn.disparar2'); if (b2 && co) b2.textContent = 'AMETR.'; }
       const txt = maneja ? '' : (cerca ? `${tecla} · SUBIR AL ${cerca.nombre}` : '');
       if (txt !== ultimo) { aviso.textContent = txt; aviso.style.display = txt ? 'block' : 'none'; ultimo = txt; }
       panel.style.display = maneja ? 'flex' : 'none';
@@ -913,7 +944,9 @@ function crearUI(G) {
         } else arma.textContent = !maneja.torreta ? `${Math.round(Math.abs(maneja.vel) * 3.6)} KM/H`
           : k.tipo === 'auto' ? (maneja.recarga > k.recarga + 0.05 ? `${an} · RECARGANDO…` : `${an} · ${maneja.balas}/${k.cargador}`)
           : (maneja.recarga > 0 ? `${an} · CARGANDO…` : `${an} LISTO`);
+        if (maneja.def.ametr) { const ka = maneja.def.ametr; arma.textContent += maneja.municionAmetr <= 0 ? ' · AMETR. RECARGANDO…' : ` · AMETR. ${maneja.municionAmetr}/${ka.cargador}`; }
       }
+
     },
     quitar() { cont.remove(); },
   };
@@ -925,8 +958,15 @@ function despegarEnBorde(G, v, cerca) {
   const bordes = [[L.min.x + 6, THREE.MathUtils.clamp(cerca.z, L.min.z + 6, L.max.z - 6)], [L.max.x - 6, THREE.MathUtils.clamp(cerca.z, L.min.z + 6, L.max.z - 6)],
     [THREE.MathUtils.clamp(cerca.x, L.min.x + 6, L.max.x - 6), L.min.z + 6], [THREE.MathUtils.clamp(cerca.x, L.min.x + 6, L.max.x - 6), L.max.z - 6]];
   bordes.sort((a, b) => Math.hypot(a[0] - cerca.x, a[1] - cerca.z) - Math.hypot(b[0] - cerca.x, b[1] - cerca.z));
-  const [x, z] = bordes[0], suelo = G.colisiones.sueloEn(x, z, 200);
-  v.ponerEnAire(new THREE.Vector3(x, Math.min(v.def.altMax - 8, suelo + 26), z), Math.atan2(cx - x, cz - z));
+  // [Host] Aire libre: antes aparecía a 26 m sobre el piso del punto y a veces se comía un edificio o un vehículo de la base.
+  // Ahora mira el pasillo de vuelo (de 10 m atrás a 90 m adelante, 7 m de ancho) y sale 18 m por encima de lo más alto que haya;
+  // entre los 4 bordes prefiere el más cercano, salvo que su pasillo esté mucho más alto que otro.
+  const techo = (x, z, yaw) => { let h = 0; const fx = Math.sin(yaw), fz = Math.cos(yaw);
+    for (let s = -10; s <= 90; s += 3) { const px = x + fx * s, pz = z + fz * s; G.colisiones.cerca(px - 3.5, pz - 3.5, px + 3.5, pz + 3.5, (c) => { if (!c.bloqueaPaso || c.limite || c.duenio === v) return; const b = c.box; if (px + 3.5 < b.min.x || px - 3.5 > b.max.x || pz + 3.5 < b.min.z || pz - 3.5 > b.max.z) return; if (b.max.y > h) h = b.max.y; }); }
+    return h; };
+  let mejor = null;
+  for (const [x, z] of bordes) { const yaw = Math.atan2(cx - x, cz - z), h = techo(x, z, yaw), y = Math.max(26, h + 18), pts = Math.hypot(x - cerca.x, z - cerca.z) + (y > v.def.altMax - 6 ? 1000 : 0) + y * 0.5; if (!mejor || pts < mejor.pts) mejor = { x, z, yaw, y, pts }; }
+  v.ponerEnAire(new THREE.Vector3(mejor.x, Math.min(v.def.altMax - 6, mejor.y), mejor.z), mejor.yaw);
 }
 
 // ---------- [Host] Cohetes y bombas de los aéreos (pool fijo, rayo por paso, sin físicas) ----------

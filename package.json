@@ -1,0 +1,11 @@
+{
+  "name": "echo-of-war",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ECHO OF WAR — juego web (Three.js). Sin build: se sirve estático.",
+  "scripts": {
+    "servir": "python3 -m http.server 8731",
+    "prueba": "node test/prueba.mjs"
+  },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}

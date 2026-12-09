@@ -31,12 +31,12 @@ export function crearAmbiente(G) {
   sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   scene.add(sol, sol.target);
 
-  const foco = new THREE.Vector3();
+  const foco = new THREE.Vector3(), cenEst = new THREE.Vector3(); let distEst = 90, farEst = 200;
   const texel = (2 * r) / sol.shadow.mapSize.x;
   /** Centra la caja de sombras en `p` (alineada a texeles para que no tiemble). */
   function seguir(p) {
     cielo.position.copy(G.camera.position);
-    if (estatica) { if (!sol.userData.fija) { sol.userData.fija = true; foco.set(0, 0, 0); sol.target.position.copy(foco); sol.position.copy(foco).addScaledVector(dirSol, 90); sol.shadow.camera.far = 200; sol.shadow.camera.updateProjectionMatrix(); G.renderer.shadowMap.needsUpdate = true; } return; }
+    if (estatica) { if (!sol.userData.fija) { sol.userData.fija = true; foco.copy(cenEst); sol.target.position.copy(foco); sol.position.copy(foco).addScaledVector(dirSol, distEst); sol.shadow.camera.far = farEst; sol.shadow.camera.updateProjectionMatrix(); G.renderer.shadowMap.needsUpdate = true; } return; }
     foco.set(Math.round(p.x / texel) * texel, 0, Math.round(p.z / texel) * texel);
     sol.target.position.copy(foco); sol.position.copy(foco).addScaledVector(dirSol, 80);
   }
@@ -62,7 +62,13 @@ export function crearAmbiente(G) {
     return nombre;
   }
   /** Al cambiar de mapa: rehace la sombra estática (calidad baja) sobre la geometría nueva. */
-  function refrescarSombra() { if (estatica) { sol.userData.fija = false; G.renderer.shadowMap.needsUpdate = true; seguir(new THREE.Vector3()); } }
+  function refrescarSombra() { if (estatica) {
+    // [Host · 5x] la sombra fija cubre el mapa entero: r = medio lado mayor + 8 (mapas chicos: 64 como antes; 5x: 128 → 0,125 m por texel)
+    const L = G.mapa?.limites; if (L) {
+      const rr = Math.max(64, Math.max(L.max.x - L.min.x, L.max.z - L.min.z) / 2 + 8);
+      Object.assign(sol.shadow.camera, { left: -rr, right: rr, top: rr, bottom: -rr }); cenEst.set((L.min.x + L.max.x) / 2, 0, (L.min.z + L.max.z) / 2);
+      distEst = rr <= 64 ? 90 : rr * 1.4; farEst = rr <= 64 ? 200 : distEst + rr * 1.3; sol.shadow.camera.updateProjectionMatrix();
+    } sol.userData.fija = false; G.renderer.shadowMap.needsUpdate = true; seguir(new THREE.Vector3()); } }
   G.ambiente = { sol, hemi, cielo, dirSol, seguir, hora, HORAS, refrescarSombra, get horaActual() { return horaActual; } };
   return G.ambiente;
 }

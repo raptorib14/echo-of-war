@@ -1,6 +1,6 @@
 // ECHO OF WAR · service worker simple: guarda todo para jugar sin internet.
 // Rutas relativas al scope (GitHub Pages sirve bajo /echo-of-war/).
-const VERSION = 'eow-c9f9beae0b';
+const VERSION = 'eow-7ea23a9b52';
 const ARCHIVOS = [
  "./",
  "assets/img/icono-25-vs-25.png",
@@ -10,7 +10,9 @@ const ARCHIVOS = [
  "assets/img/icono-zombies.png",
  "assets/img/logo.png",
  "assets/img/logo_claro.png",
+ "assets/img/mapa-canon-5x.webp",
  "assets/img/mapa-canon.webp",
+ "assets/img/mapa-pueblo-5x.webp",
  "assets/img/mapa-pueblo.webp",
  "assets/img/pwa-192.png",
  "assets/img/pwa-512.png",
@@ -29,6 +31,8 @@ const ARCHIVOS = [
  "assets/img/veh-tanque-pesado.webp",
  "assets/img/veh-tanque.webp",
  "assets/img/veh-todoterreno.webp",
+ "assets/mapas/canon_5x.json",
+ "assets/mapas/pueblo_5x.json",
  "assets/modelos/canon_kit.glb",
  "assets/modelos/pueblo_kit.glb",
  "assets/modelos/rifle.glb",

@@ -221,9 +221,9 @@ export function crearAudio(G) {
 
   // ----- eventos del juego -----
   const esJ = (x) => x && x === G.jugador;
-  G.on('disparo', ({ tirador, origen }) => {
-    if (esJ(tirador)) A.tocar('disparo', { ganancia: 0.9 });
-    else A.tocar('disparo', { pos: origen, minIntervalo: 60, clave: `d${tirador?.id}`, tono: 0.85 + Math.random() * 0.25 });
+  G.on('disparo', ({ tirador, origen, arma }) => { const mg = arma === 'AMETRALLADORA'; // [Host] la coaxial suena más seca y aguda
+    if (esJ(tirador)) A.tocar('disparo', mg ? { ganancia: 0.55, tono: 1.6 } : { ganancia: 0.9 });
+    else A.tocar('disparo', { pos: origen, minIntervalo: mg ? 45 : 60, clave: `d${tirador?.id}`, tono: (mg ? 1.6 : 0.85) + Math.random() * 0.25 });
   });
   G.on('arma:recarga', ({ arma }) => { if (arma === G.jugador?.arma) A.tocar('recarga', { ganancia: 0.8 }); });
   G.on('jugador:acierto', ({ zona }) => A.tocar('marca', { cabeza: zona === 'cabeza', ganancia: 0.8, minIntervalo: 40 }));

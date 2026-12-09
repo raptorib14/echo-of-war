@@ -34,14 +34,25 @@ const MODOS = [
 
 // ---------- Carga ----------
 THREE.DefaultLoadingManager.onProgress = (_u, cargados, total) => { $('carga-barra').style.transform = `scaleX(${cargados / total})`; };
+// [Host · 5x] En calidad baja, los mapas grandes usan niebla y far más cortos (?niebla5x=NN para probar otro valor).
+const NIEBLA_5X_BAJA = +(params.get('niebla5x') ?? 56);
+const cortoBaja = () => !!(G.mapa?.grande && G.calidad === 'baja');
+function lejosActual() { return cortoBaja() ? NIEBLA_5X_BAJA + 6 : (G.Q.lejos ?? 600); }
+function aplicarNiebla() {
+  const f = G.scene.fog; if (!f) return;
+  f.near = cortoBaja() ? Math.round(NIEBLA_5X_BAJA * 0.27) : (G.Q.nieblaCerca ?? 40); f.far = cortoBaja() ? NIEBLA_5X_BAJA : G.Q.niebla;
+  G.camera.far = lejosActual(); G.camera.updateProjectionMatrix();
+  const cielo = G.ambiente?.cielo; if (cielo) cielo.scale.setScalar((lejosActual() * 0.8) / ((G.Q.lejos ?? 600) * 0.8)); // la esfera del cielo queda adentro del far
+}
 function redimensionar() {
   const w = innerWidth, h = innerHeight;
   G.renderer.setSize(w, h, false); G.camera.aspect = w / h;
-  G.camera.fov = w / h < 1 ? 78 : 68; G.camera.far = G.Q.lejos ?? 600; G.camera.updateProjectionMatrix();
+  G.camera.fov = w / h < 1 ? 78 : 68; G.camera.far = lejosActual(); G.camera.updateProjectionMatrix();
 }
 addEventListener('resize', redimensionar); redimensionar();
 
 crearAmbiente(G);
+G.on('mapa:listo', aplicarNiebla);
 crearEfectos(G);
 crearInput(G, canvas);
 crearHUD(G);
@@ -109,7 +120,10 @@ async function iniciarPartida(modo = modoActual, { vehiculo = null, mapa = null 
     if (!M) crearPartida(G, { limite: 25, duracion: 300 });
     if (M?.inicio) { j.revivir(M.inicio.pos, M.inicio.yaw); j.camara.yaw = M.inicio.yaw; }
     const permitido = (id) => G.investigacion.puedeUsar(id, modo);
-    const nb = M?.bots ?? { enemigos: 5, aliados: 4 };
+    const nb0 = M?.bots ?? { enemigos: 5, aliados: 4 };
+    // [Host · 5x] mapas grandes: más bots en TDM y Convoy en media (+3) y alta (+5); en baja se queda igual (tope de fps). 25 vs 25 ya tiene su tope 9/14/25.
+    const extra = G.mapa.grande && (modo === 'tdm' || modo === 'convoy') ? ({ media: 3, alta: 5 }[G.calidad] ?? 0) : 0;
+    const nb = { ...nb0, enemigos: nb0.enemigos + extra, aliados: nb0.aliados + extra };
     const [bots, vehiculos] = await Promise.all([Bots.iniciar(G, { ...nb, meta: M?.meta, punto: M?.punto }), Vehiculos.iniciar(G, { permitido, propio: vehiculo ? { tipo: vehiculo, ...lugarVehiculo(j, vehiculo) } : null })]);
     sesion = { bots, vehiculos, modo: M };
     if (modo === 'sandbox') sesion.panel = crearPanelSandbox(G, { Zombies, lugar: lugarVehiculo });

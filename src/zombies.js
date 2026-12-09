@@ -26,6 +26,8 @@ class Campo {
     this.x0 = L.min.x - 2; this.z0 = L.min.z - 2; this.w = Math.ceil((L.max.x - L.min.x + 4) / celda); this.h = Math.ceil((L.max.z - L.min.z + 4) / celda);
     this.bloq = new Uint8Array(this.w * this.h); this.dist = new Uint16Array(this.w * this.h); this.cola = new Int32Array(this.w * this.h);
     this.ultimo = -1; this.inflar = 0.28;
+    // [Host · 5x] en grillas grandes el campo llega hasta 240 pasos (≈120 m de camino): más lejos el zombi va derecho hacia el jugador
+    this.maxD = this.w * this.h > 60000 ? 240 : 65534;
     for (const c of G.colisiones.cajas) {
       if (!c.bloqueaPaso) continue; const b = c.box; if (b.max.y <= 0.55 || b.min.y >= 1.6) continue;
       const i0 = this.ix(b.min.x - this.inflar), i1 = this.ix(b.max.x + this.inflar), j0 = this.iz(b.min.z - this.inflar), j1 = this.iz(b.max.z + this.inflar);
@@ -48,7 +50,7 @@ class Campo {
     const k = this.libreCerca(this.ix(x), this.iz(z)); if (k < 0 || k === this.ultimo) return false; this.ultimo = k;
     const { dist, cola, bloq, w, h } = this; dist.fill(65535); dist[k] = 0; let ini = 0, fin = 0; cola[fin++] = k;
     while (ini < fin) {
-      const cur = cola[ini++], i = cur % w, j = (cur / w) | 0, d = dist[cur] + 1;
+      const cur = cola[ini++], i = cur % w, j = (cur / w) | 0, d = dist[cur] + 1; if (d > this.maxD) break;
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         if (!di && !dj) continue; const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= w || jj >= h) continue;
         const n = jj * w + ii; if (bloq[n] || dist[n] <= d) continue;

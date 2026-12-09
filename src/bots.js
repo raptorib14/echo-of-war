@@ -46,6 +46,21 @@ export class Nav {
     this.g = new Float32Array(N); this.padre = new Int32Array(N); this.visita = new Uint32Array(N); this.cerrado = new Uint32Array(N); this.gen = 0;
     this.heap = new Int32Array(N); this.f = new Float32Array(N);
     this.libres = []; for (let i = 0; i < N; i++) if (!this.fijo[i]) this.libres.push(i);
+    // [Host · 5x] Regiones conexas de la grilla fija (inundación 4-vecinos, una vez): si el destino cae en un bolsillo
+    // (adentro de una casa con la puerta tapada por el inflado, arriba de algo), se busca la celda más cercana de la región del bot
+    // en vez de recorrer toda la grilla para nada.
+    this.region = new Int32Array(N).fill(-1); { const cola = new Int32Array(N); let r = 0;
+      for (let s0 = 0; s0 < N; s0++) { if (this.fijo[s0] || this.region[s0] >= 0) continue; let a = 0, z = 0; cola[z++] = s0; this.region[s0] = r;
+        while (a < z) { const c = cola[a++], i = c % this.nx, k = (c / this.nx) | 0;
+          if (i > 0 && !this.fijo[c - 1] && this.region[c - 1] < 0) { this.region[c - 1] = r; cola[z++] = c - 1; }
+          if (i < this.nx - 1 && !this.fijo[c + 1] && this.region[c + 1] < 0) { this.region[c + 1] = r; cola[z++] = c + 1; }
+          if (k > 0 && !this.fijo[c - this.nx] && this.region[c - this.nx] < 0) { this.region[c - this.nx] = r; cola[z++] = c - this.nx; }
+          if (k < this.nz - 1 && !this.fijo[c + this.nx] && this.region[c + this.nx] < 0) { this.region[c + this.nx] = r; cola[z++] = c + this.nx; } }
+        r++; } }
+    // [Host · 5x] tope de A* proporcional a la grilla (antes 9000 fijo con 34.560 celdas; pueblo 5x: 172.800 → 43.200)
+    this.maxExp = Math.max(9000, N); this.fallos = 0; this.caminos = 0;
+    // heurística algo inflada en grillas grandes (A* ponderado): expande mucho menos en caminos de 300 m; el recorte posterior endereza el camino
+    this.pesoH = N > 50000 ? 1.5 : 1;
   }
   marcar(arr, x0, z0, x1, z1, v = 1) {
     const c = this.c;
@@ -66,16 +81,17 @@ export class Nav {
   bloqueada(id) { return id < 0 || this.fijo[id] === 1 || this.dyn[id] === 1; }
   libre(x, z) { return !this.bloqueada(this.celda(x, z)); }
   /** Celda libre más cercana (búsqueda en anillos). */
-  libreCerca(x, z, radio = 10) {
+  libreCerca(x, z, radio = 10, reg = -1) {
     const id = this.celda(THREE.MathUtils.clamp(x, this.x0 + 0.3, this.x0 + this.nx * this.c - 0.3), THREE.MathUtils.clamp(z, this.z0 + 0.3, this.z0 + this.nz * this.c - 0.3));
-    if (!this.bloqueada(id)) return id;
+    if (id >= 0 && !this.bloqueada(id) && (reg < 0 || this.region[id] === reg)) return id;
+    if (id < 0) return -1;
     const ci = id % this.nx, ck = Math.floor(id / this.nx);
     for (let r = 1; r <= radio / this.c; r++) {
       let mejor = -1, md = Infinity;
       for (let dk = -r; dk <= r; dk++) for (let di = -r; di <= r; di++) {
         if (Math.max(Math.abs(di), Math.abs(dk)) !== r) continue;
         const i = ci + di, k = ck + dk; if (i < 0 || k < 0 || i >= this.nx || k >= this.nz) continue;
-        const n = k * this.nx + i; if (this.bloqueada(n)) continue;
+        const n = k * this.nx + i; if (this.bloqueada(n) || (reg >= 0 && this.region[n] !== reg)) continue;
         const d = di * di + dk * dk; if (d < md) { md = d; mejor = n; }
       }
       if (mejor >= 0) return mejor;
@@ -89,12 +105,14 @@ export class Nav {
     return true;
   }
   /** A* 8-vecinos sin cortar esquinas. Devuelve Vector3[] ya recortado, o null. */
-  camino(desde, hasta, maxExp = 9000) {
-    const a = this.libreCerca(desde.x, desde.z, 3), b = this.libreCerca(hasta.x, hasta.z, 8);
-    if (a < 0 || b < 0) return null;
+  camino(desde, hasta, maxExp = this.maxExp) {
+    const a = this.libreCerca(desde.x, desde.z, 3); if (a < 0) return null;
+    let b = this.libreCerca(hasta.x, hasta.z, 8);
+    if (b >= 0 && this.region[b] !== this.region[a]) b = this.libreCerca(hasta.x, hasta.z, 12, this.region[a]); // destino en otra región: lo más cerca posible
+    if (b < 0) return null;
     if (a === b) return [this.centro(b)];
-    const gen = ++this.gen, nx = this.nx, bi = b % nx, bk = Math.floor(b / nx);
-    const h = (id) => { const dx = Math.abs((id % nx) - bi), dz = Math.abs(Math.floor(id / nx) - bk); return (dx + dz) + (Math.SQRT2 - 2) * Math.min(dx, dz); };
+    const gen = ++this.gen, nx = this.nx, bi = b % nx, bk = Math.floor(b / nx), pesoH = this.pesoH ?? 1;
+    const h = (id) => { const dx = Math.abs((id % nx) - bi), dz = Math.abs(Math.floor(id / nx) - bk); return ((dx + dz) + (Math.SQRT2 - 2) * Math.min(dx, dz)) * pesoH; };
     const heap = this.heap, f = this.f, g = this.g; let n = 0;
     const push = (id) => { let i = n++; heap[i] = id; while (i > 0) { const p = (i - 1) >> 1; if (f[heap[p]] <= f[id]) break; heap[i] = heap[p]; i = p; } heap[i] = id; };
     const pop = () => { const top = heap[0], last = heap[--n]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && f[heap[c + 1]] < f[heap[c]]) c++; if (f[heap[c]] >= f[last]) break; heap[i] = heap[c]; i = c; } heap[i] = last; return top; };
@@ -113,7 +131,7 @@ export class Nav {
         if (this.visita[nb] !== gen || ng < g[nb]) { this.visita[nb] = gen; g[nb] = ng; f[nb] = ng + h(nb); this.padre[nb] = cur; push(nb); }
       }
     }
-    if (!encontrado) return null;
+    this.caminos++; this.ultExp = exp; if (!encontrado) { this.fallos++; return null; }
     const ids = []; for (let c = b; c !== -1; c = this.padre[c]) ids.push(c); ids.reverse();
     // Recorte: desde cada ancla, saltar al punto más lejano en línea recta caminable.
     const pts = ids.map((id) => this.centro(id)); const out = [];
@@ -126,7 +144,9 @@ export class Nav {
     return out;
   }
   /** Celda libre al azar dentro de una franja x/z. */
-  alAzar(xmin = -40, xmax = 40, zmin = -34, zmax = 34) {
+  alAzar(xmin, xmax, zmin, zmax) {
+    // [Host · 5x] por defecto: el centro del mapa (chico: ±40 × ±34 como antes; 5x: hasta ±70 en x, 75 % en z)
+    if (xmin === undefined) { const L = this.G.mapa.limites, hx = Math.min(70, Math.max(40, (L.max.x - L.min.x) * 0.37)), hz = Math.max(34, (L.max.z - L.min.z) * 0.375); xmin = -hx; xmax = hx; zmin = -hz; zmax = hz; }
     for (let t = 0; t < 40; t++) {
       const id = this.libres[(Math.random() * this.libres.length) | 0]; const p = this.centro(id);
       if (p.x >= xmin && p.x <= xmax && p.z >= zmin && p.z <= zmax && !this.dyn[id]) return p;

@@ -6,9 +6,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { geometriaFusionada, materialVertice, PALETA } from './core.js';
 
 const KITS = { pueblo: 'assets/modelos/pueblo_kit.glb', canon: 'assets/modelos/canon_kit.glb' };
+// [Host · mapas 5x] PUEBLO y CAÑÓN son los mapas 5x de viernes (assets/mapas/*_5x.json, 5 veces la superficie).
+// Los chicos de antes quedan como "PUEBLO CHICO" y "CAÑÓN CHICO" para celulares débiles.
 export const MAPAS = {
-  pueblo: { id: 'pueblo', nombre: 'PUEBLO', desc: 'Calles de adobe, plaza y techos. Combate cercano.', img: 'mapa-pueblo', kits: ['pueblo'] },
-  canon: { id: 'canon', nombre: 'CAÑÓN', desc: 'Garganta de roca roja con agujas, mesetas y una loma en el medio.', img: 'mapa-canon', kits: ['canon', 'pueblo'] },
+  pueblo: { id: 'pueblo', nombre: 'PUEBLO', desc: 'Pueblo grande: avenidas, plaza del mercado, barrios y bases amuralladas. 240 × 180 m.', img: 'mapa-pueblo-5x', kits: ['pueblo'], base: 'pueblo', json: 'assets/mapas/pueblo_5x.json', zonaM: 12, zombiesInicio: [-54, -8] }, // zombis: lote abierto al oeste (9,7 m libres), no la plaza llena de puestos
+  canon: { id: 'canon', nombre: 'CAÑÓN', desc: 'Garganta de roca roja con cuatro espolones y un paso entre lomas. 240 × 126 m.', img: 'mapa-canon-5x', kits: ['canon', 'pueblo'], base: 'canon', json: 'assets/mapas/canon_5x.json', zonaM: 24 },
+  pueblo_chico: { id: 'pueblo_chico', nombre: 'PUEBLO CHICO', desc: 'El pueblo de antes, más liviano para celulares. Combate cercano.', img: 'mapa-pueblo', kits: ['pueblo'], base: 'pueblo', zonaM: 12 },
+  canon_chico: { id: 'canon_chico', nombre: 'CAÑÓN CHICO', desc: 'El cañón de antes, más liviano para celulares.', img: 'mapa-canon', kits: ['canon', 'pueblo'], base: 'canon', zonaM: 24 },
 };
 const LIMITES_PUEBLO = new THREE.Box3(new THREE.Vector3(-54, -5, -40), new THREE.Vector3(54, 30, 40));
 const LIMITES_CANON = new THREE.Box3(new THREE.Vector3(-54, -5, -28), new THREE.Vector3(54, 30, 28));
@@ -70,7 +74,7 @@ export function destruirMapa(G) {
   M.raiz.traverse((o) => { if (o.isMesh) { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m?.map?.dispose(); m?.dispose(); }); } });
   for (const p of Object.values(M.piezas)) p.g.dispose();
   for (const c of M.colisionadores) G.colisiones.quitar(c);
-  G.colisiones.bajos.length = 0;
+  G.colisiones.limpiarBajos();
   for (const o of M.extras ?? []) if (o.userData.colision) G.colisiones.quitar(o.userData.colision);
   G.mapa = null;
 }
@@ -81,6 +85,8 @@ export async function crearMapa(G, id = 'pueblo') {
   const def = MAPAS[id];
   const kits = {};
   for (const k of def.kits) kits[k] = (await G.cargarGLB(KITS[k])).escena;
+  const D = def.json ? await (await fetch(def.json)).json() : null;
+  if (D && def.zombiesInicio) D.zombies.inicio = def.zombiesInicio;
   if (G.mapa?.id === id) return G.mapa; // otra llamada lo armó mientras cargaba
   destruirMapa(G);
   for (const k of Object.keys(KITS)) if (!def.kits.includes(k)) G.olvidarGLB?.(KITS[k]); // un kit que el mapa nuevo no usa no queda en memoria
@@ -101,7 +107,9 @@ export async function crearMapa(G, id = 'pueblo') {
   const bajosMapa = [], aplastables = [];
   const ocupado = []; // [{ nombre, box }] huella de cada pieza con volumen (para validar la ruta del convoy)
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
-  const kitBase = id === 'canon' ? 'canon' : 'pueblo';
+  const kitBase = def.base, ZM = def.zonaM ?? 12;
+  // LOD de viernes: lod 1 se saltea en calidad baja; lod 2 en baja y media (solo la malla: la colisión queda igual).
+  const lodMax = G.calidad === 'baja' ? 0 : (G.calidad === 'media' ? 1 : 9);
 
   /** Coloca una pieza. x,z en mundo; rot en grados; opts: { y, escala:[sx,sy,sz], kit, sinColision, zona, sombra } */
   function pieza(nombre, x, z, rot = 0, opts = {}) {
@@ -114,19 +122,22 @@ export async function crearMapa(G, id = 'pueblo') {
     const baja = BAJOS[nombre];
     const wBaja = baja ? p.g.boundingBox.clone().applyMatrix4(m4) : null;
     if (baja && baja !== 'aplastable') bajosMapa.push(G.colisiones.agregarBajo(wBaja, baja));
+    if (opts.sinMalla && (opts.sinColision || !(nombre in COLISION ? COLISION[nombre] : true)) && baja !== 'aplastable') return; // LOD: nada que dibujar ni que chocar
     if (baja === 'aplastable' && !opts.sinColision) { // malla propia (no se funde en la zona) para poder tumbarla
       const mesh = new THREE.Mesh(p.g, materialVertice({ dobleCara: true })); mesh.name = `${nombre}_aplastable`;
       mesh.position.set(x, opts.y ?? 0, z); mesh.quaternion.copy(q); mesh.scale.set(...s); mesh.castShadow = mesh.receiveShadow = true; raiz.add(mesh);
-      const col = G.colisiones.agregar(wBaja, { material: MATERIAL_IMPACTO[nombre] ?? 'madera' }); col.pasable = 0; colisionadores.push(col);
+      const col = G.colisiones.agregarFijo(wBaja, { material: MATERIAL_IMPACTO[nombre] ?? 'madera' }); col.pasable = 0; colisionadores.push(col);
       if (w0(wBaja)) ocupado.push({ nombre, box: wBaja });
       aplastables.push({ mesh, col, altoOrig: wBaja.max.y, estado: 0, t: 0, box: wBaja });
       return;
     }
+    if (!opts.sinMalla) {
     const g = p.g.clone().applyMatrix4(m4);
     // Zonas chicas para que la cámara y la sombra descarten lo que no ven.
-    const clave = opts.zona ?? (kit === 'canon' ? `canon${Math.floor(x / 24)}_${Math.floor(z / 24)}` : `p${Math.floor(x / 12)}_${Math.floor(z / 12)}`);
+    const clave = opts.zona ?? (kit === 'canon' ? `canon${Math.floor(x / 24)}_${Math.floor(z / 24)}` : `p${Math.floor(x / ZM)}_${Math.floor(z / ZM)}`);
     const claveZ = DOBLE_CARA.has(nombre) ? `${clave}_ds` : clave;
     if (!zonas.has(claveZ)) zonas.set(claveZ, []); zonas.get(claveZ).push(g);
+    }
     const locales = nombre in COLISION ? COLISION[nombre] : [p.g.boundingBox];
     const huella = Array.isArray(locales) ? locales : [p.g.boundingBox];
     if (!nombre.startsWith('piso') && !nombre.startsWith('ruta_') && nombre !== 'techo_plano' && nombre !== 'techo_madera') for (const b of huella) { const w = b.clone().applyMatrix4(m4); if (w.max.y > 0.2) ocupado.push({ nombre, box: w }); }
@@ -134,7 +145,7 @@ export async function crearMapa(G, id = 'pueblo') {
     if (locales === 'rampa') { rampaEscalones(m4); return; }
     for (const b of locales) {
       const w = b.clone().applyMatrix4(m4);
-      const col = G.colisiones.agregar(w, { material: MATERIAL_IMPACTO[nombre] ?? (kit === 'canon' ? 'roca' : 'adobe') });
+      const col = G.colisiones.agregarFijo(w, { material: MATERIAL_IMPACTO[nombre] ?? (kit === 'canon' ? 'roca' : 'adobe') });
       if (baja && baja !== 'aplastable') col.pasable = w.max.y; // los vehículos que trepen hasta ese alto la pasan por encima
       colisionadores.push(col);
     }
@@ -146,15 +157,15 @@ export async function crearMapa(G, id = 'pueblo') {
     for (let k = 0; k < n; k++) {
       const z1 = 4 - k * 0.8, z0 = z1 - 0.8, h = (k + 1) * 0.4;
       const b = CAJA(-4, 0, z0, 4, h, z1).applyMatrix4(mat);
-      colisionadores.push(G.colisiones.agregar(b, { material: 'roca' }));
+      colisionadores.push(G.colisiones.agregarFijo(b, { material: 'roca' }));
     }
   }
   const rotar = (lx, lz, rot) => { const r = THREE.MathUtils.degToRad(rot), c = Math.cos(r), s = Math.sin(r); return [lx * c + lz * s, -lx * s + lz * c]; };
 
   /** Edificio de adobe. Frente en +Z local. ancho 6 (con pared central) o 4. */
-  function edificio(cx, cz, rot, { pisos = 1, frente = 'pared_puerta', fondo = 'pared_ventana', ancho = 6, techo = 'techo_plano', kit = 'pueblo', zona, sinColision = false } = {}) {
+  function edificio(cx, cz, rot, { pisos = 1, frente = 'pared_puerta', fondo = 'pared_ventana', ancho = 6, techo = 'techo_plano', kit = 'pueblo', zona, sinColision = false, sinMalla = false } = {}) {
     const a = ancho / 2;
-    const P = (n, lx, lz, lr, y) => { const [wx, wz] = rotar(lx, lz, rot); pieza(n, cx + wx, cz + wz, rot + lr, { y, kit, zona, sinColision }); };
+    const P = (n, lx, lz, lr, y) => { const [wx, wz] = rotar(lx, lz, rot); pieza(n, cx + wx, cz + wz, rot + lr, { y, kit, zona, sinColision, sinMalla }); };
     for (let k = 0; k < pisos; k++) {
       const y = k * 3;
       P('pared_esquina', -a, 2, 0, y); P('pared_esquina', -a, -2, 270, y);
@@ -165,16 +176,16 @@ export async function crearMapa(G, id = 'pueblo') {
       }
     }
     const [wx, wz] = rotar(0, -0.25, rot);
-    if (techo === 'techo_plano') pieza('techo_plano', cx + wx, cz + wz, rot, { y: pisos * 3 - 0.05, escala: [(ancho + 0.5) / 4.4, 1, 4.5 / 4.95], sinColision: true, kit, zona });
-    else if (techo) pieza('techo_madera', cx, cz, rot + 90, { y: pisos * 3 - 0.1, escala: [4.6 / 4.3, 1, (ancho + 0.4) / 4.9], sinColision: true, kit, zona });
+    if (techo === 'techo_plano') pieza('techo_plano', cx + wx, cz + wz, rot, { y: pisos * 3 - 0.05, escala: [(ancho + 0.5) / 4.4, 1, 4.5 / 4.95], sinColision: true, kit, zona, sinMalla });
+    else if (techo) pieza('techo_madera', cx, cz, rot + 90, { y: pisos * 3 - 0.1, escala: [4.6 / 4.3, 1, (ancho + 0.4) / 4.9], sinColision: true, kit, zona, sinMalla });
     if (sinColision) return;
     // Tapa invisible del techo (para que las balas no atraviesen desde arriba).
     const [ex, ez] = rotar(a, 2, rot), [fx, fz] = rotar(-a, -2, rot);
-    colisionadores.push(G.colisiones.agregar(new THREE.Box3(new THREE.Vector3(Math.min(ex, fx), pisos * 3 - 0.1, Math.min(ez, fz)), new THREE.Vector3(Math.max(ex, fx), pisos * 3 + 0.6, Math.max(ez, fz))), { bloqueaPaso: false }));
+    colisionadores.push(G.colisiones.agregarFijo(new THREE.Box3(new THREE.Vector3(Math.min(ex, fx), pisos * 3 - 0.1, Math.min(ez, fz)), new THREE.Vector3(Math.max(ex, fx), pisos * 3 + 0.6, Math.max(ez, fz))), { bloqueaPaso: false }));
   }
 
-  const B = { G, pieza, edificio, rotar, colisionadores };
-  const datos = id === 'canon' ? armarCanon(B) : armarPueblo(B);
+  const B = { G, pieza, edificio, rotar, colisionadores, lodMax };
+  const datos = D ? armarDesdeJSON(B, D) : (def.base === 'canon' ? armarCanon(B) : armarPueblo(B));
 
   // ---------------- Fusión por zonas ----------------
   for (const [clave, lista] of zonas) {
@@ -187,15 +198,16 @@ export async function crearMapa(G, id = 'pueblo') {
   }
 
   // Suelo de arena (base de la paleta, con grano suave).
-  const arenaTex = texturaArena(datos.colorSuelo, 7); arenaTex.repeat.set(70, 70);
-  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshLambertMaterial({ map: arenaTex }));
+  const tamSuelo = datos.suelo?.tam ?? 420, repSuelo = datos.suelo?.repeat ?? 70; // 5x: 720 m, x120 (mismo grano: 6 m por tile)
+  const arenaTex = texturaArena(datos.colorSuelo, 7); arenaTex.repeat.set(repSuelo, repSuelo);
+  const suelo = new THREE.Mesh(new THREE.PlaneGeometry(tamSuelo, tamSuelo), new THREE.MeshLambertMaterial({ map: arenaTex }));
   suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; suelo.name = 'suelo'; raiz.add(suelo);
 
   // Límite invisible del área de juego.
   const L = datos.limites;
   for (const b of [CAJA(L.min.x - 2, -5, L.min.z - 2, L.min.x, 30, L.max.z + 2), CAJA(L.max.x, -5, L.min.z - 2, L.max.x + 2, 30, L.max.z + 2),
     CAJA(L.min.x, -5, L.min.z - 2, L.max.x, 30, L.min.z), CAJA(L.min.x, -5, L.max.z, L.max.x, 30, L.max.z + 2)])
-    colisionadores.push(G.colisiones.agregar(b, { bloqueaBalas: false, limite: true })); // [Host] `limite`: los aéreos no chocan con esto (tienen su propio borde)
+    colisionadores.push(G.colisiones.agregarFijo(b, { bloqueaBalas: false, limite: true })); // [Host] `limite`: los aéreos no chocan con esto (tienen su propio borde)
 
   G.scene.add(raiz);
   const extras = [];
@@ -206,10 +218,12 @@ export async function crearMapa(G, id = 'pueblo') {
       const p = piezas[`${kit}:${nombre}`]; if (!p) return null;
       const m = new THREE.Mesh(p.g, materialVertice({ dobleCara: DOBLE_CARA.has(nombre) })); m.position.set(x, y, z); m.rotation.y = THREE.MathUtils.degToRad(rot);
       m.castShadow = m.receiveShadow = true; raiz.add(m); m.updateMatrixWorld(true); extras.push(m);
-      if (colision) { const b = p.g.boundingBox.clone().applyMatrix4(m.matrixWorld); m.userData.colision = G.colisiones.agregar(b); }
+      if (colision) { const b = p.g.boundingBox.clone().applyMatrix4(m.matrixWorld); m.userData.colision = G.colisiones.agregarFijo(b); }
       return m;
     },
+    grande: !!D, // mapa 5x
     spawns: datos.spawns,
+    spawnsBase: datos.spawnsBase ?? null, // 5x: spawns en las bases (25 vs 25); spawns = frente adelantado (TDM)
     // Lugares abiertos para estacionar vehículos (Gemini): posición + rotación (grados, frente en +Z local).
     puntosVehiculo: datos.puntosVehiculo,
     // Convoy: ruta [[x,z]…], terminales { s (metros), lado (±1), dist }, puntos de defensa del tramo final.
@@ -233,12 +247,55 @@ export async function crearMapa(G, id = 'pueblo') {
       for (const a of aplastables) if (a.estado) { a.estado = 0; a.t = 0; a.mesh.scale.y = 1; a.col.box.max.y = a.altoOrig; a.col.bloqueaBalas = true; }
     },
   };
+  if (D) await depurarPuntos(G);
   G.ambiente?.refrescarSombra?.();
   G.emit('mapa:listo', { id });
   return G.mapa;
 }
 
 const v = (x, z) => new THREE.Vector3(x, 0, z);
+
+/** [Host · 5x] Saca los puntos (spawns, zonas, zombis) que la grilla de los bots deja aislados (bolsillos entre rocas):
+ *  si no, un bot que aparece ahí no tiene camino. Inunda la grilla de Nav desde el primer spawn de base aliado. */
+async function depurarPuntos(G) {
+  const { Nav } = await import('./bots.js'); const nav = new Nav(G), M = G.mapa, N = nav.nx * nav.nz;
+  const ok = new Uint8Array(N), cola = new Int32Array(N); let a = 0, z = 0;
+  const ini = nav.libreCerca(M.spawnsBase.aliados[0].x, M.spawnsBase.aliados[0].z, 3); if (ini < 0) return;
+  ok[ini] = 1; cola[z++] = ini;
+  while (a < z) { const c = cola[a++], i = c % nav.nx, k = (c / nav.nx) | 0;
+    for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ii = i + di, kk = k + dk; if (ii < 0 || kk < 0 || ii >= nav.nx || kk >= nav.nz) continue; const n = kk * nav.nx + ii; if (ok[n] || nav.fijo[n]) continue; ok[n] = 1; cola[z++] = n; } }
+  const llega = (p) => { const c = nav.libreCerca(p.x, p.z, 1.5); return c >= 0 && ok[c] === 1; };
+  const quitados = [];
+  const filtrar = (lista, nombre) => lista.filter((p) => { const b = llega(p.pos ?? p); if (!b) quitados.push(nombre); return b; });
+  for (const eq of ['aliados', 'enemigos']) { M.spawns[eq] = filtrar(M.spawns[eq], 'spawn'); M.spawnsBase[eq] = filtrar(M.spawnsBase[eq], 'base'); }
+  M.zonas = filtrar(M.zonas, 'zona'); M.zombies.puntos = filtrar(M.zombies.puntos, 'zombi'); M.puntosVehiculo = filtrar(M.puntosVehiculo, 'vehiculo');
+  M.puntosAislados = quitados;
+}
+
+// =============================== MAPAS 5x (JSON de viernes) ===============================
+// Mismo pieza()/edificio() que los mapas chicos: todo se fusiona por zonas de ZM m (un draw call por zona y material).
+function armarDesdeJSON({ G, pieza, edificio, colisionadores, lodMax }, D) {
+  const lodEd = new Map();
+  for (const p of D.placements) if (p.edificio !== undefined && p.lod) lodEd.set(p.edificio, Math.max(lodEd.get(p.edificio) ?? 0, p.lod));
+  for (const e of D.edificios)
+    edificio(e.x, e.z, e.rotY, { pisos: e.pisos, frente: e.frente, fondo: e.fondo, ancho: e.ancho, techo: e.techo ?? null, sinColision: !!e.sinColision, zona: e.zona, sinMalla: (lodEd.get(e.id) ?? 0) > lodMax });
+  for (const p of D.placements) {
+    if (p.edificio !== undefined) continue; // ya salió con edificio()
+    pieza(p.pieza, p.x, p.z, p.rotY, { y: p.y, kit: p.kit, zona: p.zona, escala: Array.isArray(p.escala) ? p.escala : undefined,
+      sinColision: ['borde', 'fondo', 'calle'].includes(p.grupo), sinMalla: (p.lod ?? 0) > lodMax });
+  }
+  for (const [x0, z0, x1, z1] of D.cajas_limite ?? []) colisionadores.push(G.colisiones.agregarFijo(new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, 14, z1)), { material: 'roca' }));
+  const V = ([x, z]) => v(x, z);
+  const C = D.convoy, T = D.spawns_tdm ?? D.spawns;
+  return {
+    limites: new THREE.Box3(new THREE.Vector3(...D.limites.min), new THREE.Vector3(...D.limites.max)), colorSuelo: D.suelo.color, suelo: D.suelo,
+    spawns: { aliados: T.aliados.map(V), enemigos: T.enemigos.map(V) },
+    spawnsBase: { aliados: D.spawns.aliados.map(V), enemigos: D.spawns.enemigos.map(V) },
+    puntosVehiculo: D.puntosVehiculo.map((o) => ({ pos: v(o.x, o.z), rot: o.rot, equipo: o.equipo })),
+    convoy: { ruta: C.ruta, terminales: C.terminales, dist: C.dist, defensaFinal: C.defensaFinal, inicioLado: C.inicioLado, reten: C.reten, retaguardia: C.retaguardia, vel: 3.2 },
+    zonas: D.zonas.map(V), zombies: { inicio: V(D.zombies.inicio), puntos: D.zombies.puntos.map(V) }, camaraMenu: D.camaraMenu,
+  };
+}
 
 // =============================== PUEBLO ===============================
 function armarPueblo({ pieza, edificio }) {
@@ -354,7 +411,7 @@ function armarCanon({ G, pieza, colisionadores }) {
     const x = lado < 2 ? t * RX : (lado === 2 ? -1 : 1) * (RX + 9 + r2() * 5), z = lado < 2 ? (lado === 0 ? -1 : 1) * (RZ + 8 + r2() * 5) : t * RZ;
     pieza(['meseta', 'meseta_baja', 'aguja', 'meseta'][(r2() * 4) | 0], x, z, r2() * 360, { sinColision: true, zona: 'fondo' });
   }
-  const CAJA_ROCA = (x0, z0, x1, z1) => colisionadores.push(G.colisiones.agregar(new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, 14, z1)), { material: 'roca' }));
+  const CAJA_ROCA = (x0, z0, x1, z1) => colisionadores.push(G.colisiones.agregarFijo(new THREE.Box3(new THREE.Vector3(x0, 0, z0), new THREE.Vector3(x1, 14, z1)), { material: 'roca' }));
   CAJA_ROCA(-62, -36, 62, -29.5); CAJA_ROCA(-62, 29.5, 62, 36); CAJA_ROCA(-62, -36, -55.5, 36); CAJA_ROCA(55.5, -36, 62, 36);
 
   // Espolones: norte en x=-30 (desde el cerco hasta z≈-10) y sur en x=+30 (desde el cerco hasta z≈10).

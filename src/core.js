@@ -85,24 +85,74 @@ function fusionarPersonaje(raiz) {
 // ---------- Colisiones (AABB) y rayos ----------
 const _v = new THREE.Vector3();
 class Colisiones {
-  constructor() { this.cajas = []; this.bajos = []; }
-  /** box: THREE.Box3 en mundo. opts: { duenio, bloqueaBalas=true, bloqueaPaso=true, material:'adobe'|'madera'|'metal'|'roca' } */
-  agregar(box, opts = {}) {
-    const c = { box, duenio: opts.duenio ?? null, bloqueaBalas: opts.bloqueaBalas ?? true, bloqueaPaso: opts.bloqueaPaso ?? true, material: opts.material ?? 'adobe', limite: !!opts.limite };
-    this.cajas.push(c); return c;
+  // [Host · mapas 5x] Grilla espacial (celdas de 8 m) para lo FIJO del mapa (~1.550 cajas en el pueblo 5x): cada consulta
+  // mira solo las celdas que toca. Lo que se mueve (vehículos, camión del convoy, terminales) va en "dinamicas" y se recorre entero.
+  // "cajas" sigue teniendo TODO (lo usan Nav, zombis y las pruebas).
+  constructor() { this.cajas = []; this.bajos = []; this.S = 8; this.grid = new Map(); this.gridB = new Map(); this.dinamicas = []; this.q = 0; }
+  _k(i, k) { return (i + 4096) * 8192 + (k + 4096); }
+  _cel(box, fn) {
+    const S = this.S, i0 = Math.floor(box.min.x / S), i1 = Math.floor(box.max.x / S), k0 = Math.floor(box.min.z / S), k1 = Math.floor(box.max.z / S);
+    for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) fn(this._k(i, k));
   }
-  quitar(c) { const i = this.cajas.indexOf(c); if (i >= 0) this.cajas.splice(i, 1); }
+  /** box: THREE.Box3 en mundo. opts: { duenio, bloqueaBalas=true, bloqueaPaso=true, material:'adobe'|'madera'|'metal'|'roca', estatica } */
+  agregar(box, opts = {}) {
+    const c = { box, duenio: opts.duenio ?? null, bloqueaBalas: opts.bloqueaBalas ?? true, bloqueaPaso: opts.bloqueaPaso ?? true, material: opts.material ?? 'adobe', limite: !!opts.limite, estatica: !!opts.estatica && !box.isEmpty(), _q: 0 };
+    this.cajas.push(c);
+    if (c.estatica) this._cel(box, (key) => { let l = this.grid.get(key); if (!l) this.grid.set(key, (l = [])); l.push(c); });
+    else this.dinamicas.push(c);
+    return c;
+  }
+  /** Caja fija del mapa (no se mueve en x/z): va a la grilla. */
+  agregarFijo(box, opts = {}) { return this.agregar(box, { ...opts, estatica: true }); }
+  quitar(c) {
+    const i = this.cajas.indexOf(c); if (i >= 0) this.cajas.splice(i, 1);
+    if (c.estatica) this._cel(c.box, (key) => { const l = this.grid.get(key); const j = l ? l.indexOf(c) : -1; if (j >= 0) l.splice(j, 1); });
+    else { const j = this.dinamicas.indexOf(c); if (j >= 0) this.dinamicas.splice(j, 1); }
+  }
+  /** Llama fn(c) una vez por cada caja que puede tocar el rectángulo [x0,x1]x[z0,z1] (grilla + dinámicas). */
+  cerca(x0, z0, x1, z1, fn) {
+    const q = ++this.q, S = this.S, i0 = Math.floor(x0 / S), i1 = Math.floor(x1 / S), k0 = Math.floor(z0 / S), k1 = Math.floor(z1 / S);
+    for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) {
+      const l = this.grid.get(this._k(i, k)); if (!l) continue;
+      for (let n = 0; n < l.length; n++) { const c = l[n]; if (c._q === q) continue; c._q = q; fn(c); }
+    }
+    const d = this.dinamicas; for (let n = 0; n < d.length; n++) fn(d[n]);
+  }
+  /** Rayo contra las cajas (DDA por la grilla; corta apenas la celda siguiente empieza más lejos que el mejor impacto). */
+  rayo(o, d, max, filtro) {
+    const S = this.S, q = ++this.q; let mejor = max, caja = null;
+    const prueba = (c) => { if (c._q === q) return; c._q = q; if (filtro && !filtro(c)) return; const t = rayoCaja(o, d, c.box, mejor); if (t < mejor) { mejor = t; caja = c; } };
+    let cx = Math.floor(o.x / S), cz = Math.floor(o.z / S);
+    const ax = Math.abs(d.x), az = Math.abs(d.z), sx = d.x > 0 ? 1 : -1, sz = d.z > 0 ? 1 : -1;
+    const tdx = ax > 1e-9 ? S / ax : Infinity, tdz = az > 1e-9 ? S / az : Infinity;
+    let tmx = ax > 1e-9 ? (d.x > 0 ? (cx + 1) * S - o.x : o.x - cx * S) / ax : Infinity;
+    let tmz = az > 1e-9 ? (d.z > 0 ? (cz + 1) * S - o.z : o.z - cz * S) / az : Infinity;
+    for (let it = 0; it < 4000; it++) {
+      const l = this.grid.get(this._k(cx, cz)); if (l) for (let n = 0; n < l.length; n++) prueba(l[n]);
+      const tn = Math.min(tmx, tmz); if (tn > mejor) break;
+      if (tmx < tmz) { cx += sx; tmx += tdx; } else { cz += sz; tmz += tdz; }
+    }
+    for (const c of this.dinamicas) prueba(c);
+    return { t: mejor, caja };
+  }
   /** [Host] Utilería baja que los vehículos terrestres pueden pasar por encima (rocas, cajas, sacos…). La infantería
-   *  NO la usa: sus cajas siguen siendo las de `cajas`. Cada una: { tipo:'caja'|'domo', box (mundo), h (alto), cx, cz, rx, rz, margen }. */
+   *  NO la usa: sus cajas siguen siendo las de "cajas". Cada una: { tipo:'caja'|'domo', box (mundo), h (alto), cx, cz, rx, rz, margen }. */
   agregarBajo(box, tipo) {
     const h = box.max.y, rx = (box.max.x - box.min.x) / 2, rz = (box.max.z - box.min.z) / 2;
-    const e = { tipo, box, h, cx: (box.min.x + box.max.x) / 2, cz: (box.min.z + box.max.z) / 2, rx, rz, margen: 0.5 + h * 0.9 };
-    this.bajos.push(e); return e;
+    const e = { tipo, box, h, cx: (box.min.x + box.max.x) / 2, cz: (box.min.z + box.max.z) / 2, rx, rz, margen: 0.5 + h * 0.9, _q: 0 };
+    this.bajos.push(e);
+    const m = e.margen, S = this.S;
+    for (let i = Math.floor((box.min.x - m) / S); i <= Math.floor((box.max.x + m) / S); i++) for (let k = Math.floor((box.min.z - m) / S); k <= Math.floor((box.max.z + m) / S); k++) {
+      const key = this._k(i, k); let l = this.gridB.get(key); if (!l) this.gridB.set(key, (l = [])); l.push(e);
+    }
+    return e;
   }
+  limpiarBajos() { this.bajos.length = 0; this.gridB.clear(); }
   /** Altura (suave) de la utilería baja en (x,z) para un vehículo que trepa hasta `trepa`. Lo más alto no cuenta: es sólido. */
   bajoEn(x, z, trepa) {
     let h = 0;
-    for (const e of this.bajos) {
+    const l = this.gridB.get(this._k(Math.floor(x / this.S), Math.floor(z / this.S))); if (!l) return 0;
+    for (const e of l) {
       if (e.h > trepa + 0.01) continue;
       let f;
       if (e.tipo === 'domo') {
@@ -121,19 +171,20 @@ class Colisiones {
    *  `trepa` > 0 (vehículos): las cajas marcadas `pasable` con alto <= trepa no cuentan (las cubre bajoEn). */
   sueloEn(x, z, y, paso = 0.55, radio = 0.2, trepa = 0) {
     let h = 0;
-    for (const c of this.cajas) {
-      if (!c.bloqueaPaso) continue; if (trepa > 0 && c.pasable !== undefined && c.pasable <= trepa + 0.01) continue; const b = c.box;
-      if (x + radio < b.min.x || x - radio > b.max.x || z + radio < b.min.z || z - radio > b.max.z) continue;
+    this.cerca(x - radio, z - radio, x + radio, z + radio, (c) => {
+      if (!c.bloqueaPaso) return; if (trepa > 0 && c.pasable !== undefined && c.pasable <= trepa + 0.01) return; const b = c.box;
+      if (x + radio < b.min.x || x - radio > b.max.x || z + radio < b.min.z || z - radio > b.max.z) return;
       if (b.max.y <= y + paso && b.max.y > h) h = b.max.y;
-    }
+    });
     return h;
   }
   /** Empuja un cilindro (pos = pies, radio, alto) fuera de las cajas. Modifica pos. Devuelve true si chocó. */
   resolverCilindro(pos, radio, alto, paso = 0.55, ignorar = null, trepa = 0) {
     let choco = false;
     for (let it = 0; it < 3; it++) {
-      let algo = false;
-      for (const c of this.cajas) {
+      let algo = false; const lista = []; 
+      this.cerca(pos.x - radio - 0.1, pos.z - radio - 0.1, pos.x + radio + 0.1, pos.z + radio + 0.1, (c) => { lista.push(c); });
+      for (const c of lista) {
         if (!c.bloqueaPaso || (ignorar && c.duenio === ignorar)) continue; const b = c.box;
         if (trepa > 0 && c.pasable !== undefined && c.pasable <= trepa + 0.01) continue; // utilería baja: el vehículo la pasa por encima
         if (b.max.y <= pos.y + paso || b.min.y >= pos.y + alto) continue;
@@ -196,8 +247,8 @@ function gpuPorSoftware() {
 
 // Presets: alta (PC con GPU), media (celular/tablet), baja (GPU por software o ?calidad=baja).
 export const CALIDADES = {
-  alta: { antialias: true, pixelRatio: 1.75, sombra: 2048, niebla: 230, sombraSuave: true },
-  media: { antialias: false, pixelRatio: 1.5, sombra: 1024, niebla: 200, sombraSuave: true },
+  alta: { antialias: true, pixelRatio: 1.75, sombra: 2048, niebla: 230, lejos: 260, sombraSuave: true },
+  media: { antialias: false, pixelRatio: 1.5, sombra: 1024, niebla: 200, lejos: 230, sombraSuave: true },
   // baja: sombras del mapa calculadas una sola vez (estáticas) + manchas de sombra bajo los soldados.
   baja: { antialias: false, pixelRatio: 0.65, sombra: 2048, sombraEstatica: true, nieblaCerca: 22, niebla: 82, lejos: 88, sombraSuave: false },
 };
@@ -282,11 +333,7 @@ export function crearG({ canvas, calidad: forzada } = {}) {
      *  Devuelve { dist, punto:Vector3, actor|null, caja|null, zona:'cabeza'|'cuerpo'|null } o null. */
     rayo(origen, dir, { max = 200, ignorar = null, soloMapa = false } = {}) {
       let mejor = Infinity, caja = null, actor = null;
-      for (const c of colisiones.cajas) {
-        if (!c.bloqueaBalas || (ignorar && c.duenio === ignorar)) continue;
-        const t = rayoCaja(origen, dir, c.box, Math.min(max, mejor));
-        if (t < mejor) { mejor = t; caja = c; }
-      }
+      { const r = colisiones.rayo(origen, dir, max, (c) => c.bloqueaBalas && !(ignorar && c.duenio === ignorar)); if (r.caja) { mejor = r.t; caja = r.caja; } }
       if (!soloMapa) {
         for (const a of G.actores) {
           if (!a.vivo || a === ignorar || a.oculto) continue;
@@ -325,7 +372,8 @@ export function crearG({ canvas, calidad: forzada } = {}) {
 
     /** Spawn libre (más lejos de enemigos vivos) para un equipo. */
     puntoReaparicion(equipo) {
-      const lista = G.mapa?.spawns?.[equipo] ?? [new THREE.Vector3()];
+      // [Host · 5x] en 25 vs 25 se aparece en las bases; en el resto, en el frente adelantado (mapas 5x) o los de siempre.
+      const lista = (G.modo === '25v25' && G.mapa?.spawnsBase?.[equipo]) || G.mapa?.spawns?.[equipo] || [new THREE.Vector3()];
       let mejor = lista[0], mejorD = -1;
       for (const p of lista) {
         let dmin = Infinity;

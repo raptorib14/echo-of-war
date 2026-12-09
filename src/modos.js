@@ -122,7 +122,7 @@ export async function crearConvoy(G) {
         G.hud.mensaje(`TERMINAL ${t.i + 1} HACKEADA · EL CONVOY AVANZA`, 2.6); G.emit('convoy:terminal', { terminal: t.i, hackeadas: P.terminalesHackeadas });
         if (G.jugador?.vivo) G.investigacion?.ganar(RECOMPENSAS.terminal, 'terminales');
       }
-    } else if (escolta && !bloqueo) { P.s = Math.min(parada, P.s + VEL_CONVOY * dt); P.estadoConvoy = 'avanza'; }
+    } else if (escolta && !bloqueo) { P.s = Math.min(parada, P.s + (C.vel ?? VEL_CONVOY) * dt); P.estadoConvoy = 'avanza'; }
     else P.estadoConvoy = bloqueo ? 'bloqueado' : 'sin escolta';
     for (const x of terminales) if (!x.hackeada) x.malla.userData.haz.visible = x === t;
     colocarCamion();

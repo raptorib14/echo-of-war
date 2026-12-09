@@ -84,6 +84,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 .tbtn.pausa { left: 50%; top: 64px; transform: translateX(-50%); width: 40px; height: 40px; font-size: 14px; border-radius: 8px; }
 /* [Host] Aéreos: gatillo 2 + palanca vertical (altura del heli / gas del avión). Sólo se ven piloteando. */
 .tbtn.disparar2, #palanca { display: none; }
+#tactil.coaxial .tbtn.disparar2 { display: block; right: 216px; bottom: 136px; width: 70px; height: 70px; font-size: 12px; background: rgba(122,110,70,.8); color: #fff6e6; }
 #tactil.aereo .tbtn.disparar2 { display: block; right: 140px; bottom: 34px; width: 76px; height: 76px; font-size: 12px; background: rgba(192,97,67,.7); color: #fff6e6; }
 #tactil.aereo .tbtn.saltar, #tactil.aereo .tbtn.recargar { display: none; }
 #tactil.aereo #palanca { display: block; position: absolute; left: max(10px, env(safe-area-inset-left)); top: 22%; bottom: 14%; width: 52px; border: 3px solid var(--texto); border-radius: 10px; background: rgba(219,203,167,.35); touch-action: none; }
