@@ -34,7 +34,7 @@ export const TIPOS = {
     hx: 1.74, hz: 2.95, alto: 2.6, paso: 0.6, trepa: 1.3, tramos: 3,
     camDist: 10.5, camAlto: 3.4, torreta: true,
     canon: { recarga: 2.6, directo: 260, area: 115, radio: 5.5, alcance: 260 },
-    torretaVel: 1.6, elevMin: -0.12, elevMax: 0.32,
+    torretaVel: 1.6, elevMin: -0.22, elevMax: 0.32,
     ametr: { boca: [0.42, 0.12, 1.25], recarga: 0.1, cargador: 120, recargaCargador: 3.5, directo: 14, directoVeh: 10, alcance: 180, disp: 0.014, armaDanio: 'AMETRALLADORA' }, // [Host] coaxial
     arma: 'CAÑÓN', desc: 'Torreta y cañón de área. Lento y muy blindado.',
   },
@@ -47,7 +47,7 @@ export const TIPOS = {
     camDist: 9.5, camAlto: 3.0, ruedas: true, torreta: true,
     // Autocañón doble: ráfaga rápida, cargador de 40, poco daño de área. Contra blindados pega ×(3·blindaje).
     canon: { tipo: 'auto', recarga: 0.16, cargador: 40, recargaCargador: 3.5, directo: 30, directoVeh: 45, area: 14, radio: 1.8, alcance: 200, disp: 0.012 },
-    torretaVel: 3.4, elevMin: -0.18, elevMax: 0.5, explosion: 4.2,
+    torretaVel: 3.4, elevMin: -0.25, elevMax: 0.5, explosion: 4.2,
     arma: 'AUTOCAÑÓN', desc: 'Ruedas, blindaje medio y autocañón doble de tiro rápido.',
   },
   // [Host] Modelo del paquete de arte PHANOX (Wüstenmaus 128) ×1.15.
@@ -58,7 +58,7 @@ export const TIPOS = {
     hx: 1.98, hz: 3.8, alto: 2.8, paso: 0.6, trepa: 1.55, tramos: 3,
     camDist: 12, camAlto: 3.9, torreta: true,
     canon: { recarga: 4.5, directo: 430, area: 150, radio: 6.5, alcance: 280 },
-    torretaVel: 1.0, elevMin: -0.1, elevMax: 0.28, explosion: 6,
+    torretaVel: 1.0, elevMin: -0.2, elevMax: 0.28, explosion: 6,
     ametr: { boca: [0.5, 0.15, 1.45], recarga: 0.09, cargador: 150, recargaCargador: 4, directo: 15, directoVeh: 10, alcance: 190, disp: 0.012, armaDanio: 'AMETRALLADORA' }, // [Host] coaxial
     arma: 'CAÑÓN PESADO', desc: 'Lentísimo y casi indestructible. Cañón enorme de recarga lenta.',
   },
@@ -70,7 +70,7 @@ export const TIPOS = {
     hx: 1.6, hz: 2.9, alto: 2.3, paso: 0.6, trepa: 1.2, tramos: 3,
     camDist: 9.5, camAlto: 3.1, torreta: true,
     canon: { recarga: 1.15, directo: 130, area: 55, radio: 3.5, alcance: 220 },
-    torretaVel: 2.4, elevMin: -0.14, elevMax: 0.35, explosion: 4.2,
+    torretaVel: 2.4, elevMin: -0.22, elevMax: 0.35, explosion: 4.2,
     ametr: { boca: [0.38, 0.1, 1.1], recarga: 0.085, cargador: 100, recargaCargador: 3, directo: 12, directoVeh: 9, alcance: 160, disp: 0.016, armaDanio: 'AMETRALLADORA' }, // [Host] coaxial
     arma: 'CAÑÓN LIGERO', desc: 'Rápido y ágil. Cañón chico de recarga rápida; blindaje liviano.',
   },
@@ -81,7 +81,7 @@ export const TIPOS = {
     hx: 1.25, hz: 2.9, alto: 2.6, paso: 0.6, trepa: 1.1, tramos: 3,
     camDist: 9, camAlto: 3.2, ruedas: true, torreta: true, nodoCanon: 'ametralladora', reaparicion: true,
     canon: { tipo: 'auto', recarga: 0.11, cargador: 80, recargaCargador: 3, directo: 22, directoVeh: 14, area: 0, radio: 0, alcance: 170, disp: 0.016, armaDanio: 'AMETRALLADORA' },
-    torretaVel: 3.6, elevMin: -0.2, elevMax: 0.6, explosion: 4,
+    torretaVel: 3.6, elevMin: -0.25, elevMax: 0.6, explosion: 4,
     arma: 'AMETRALLADORA', desc: 'Ruedas y blindaje medio. Ametralladora; tu equipo puede reaparecer a su lado.',
   },
   antiaereo: { // Himmelsfeger 35 — autocañones dobles antiaéreos
@@ -92,7 +92,7 @@ export const TIPOS = {
     camDist: 10, camAlto: 3.3, torreta: true, canones: ['canon_L', 'canon_R'],
     // Contra aviones y helicópteros: directoAereo y espoleta de proximidad. Contra blindados pega ×(2·blindaje).
     canon: { tipo: 'auto', recarga: 0.085, cargador: 60, recargaCargador: 3.2, directo: 26, directoVeh: 30, directoAereo: 75, area: 8, radio: 1.5, alcance: 280, disp: 0.01, proximidad: 3.5, armaDanio: 'ANTIAÉREO' },
-    torretaVel: 3.2, elevMin: -0.1, elevMax: 1.35, explosion: 4.2,
+    torretaVel: 3.2, elevMin: -0.18, elevMax: 1.35, explosion: 4.2,
     arma: 'AUTOCAÑONES AA', desc: 'Destroza helicópteros y aviones. Débil contra tanques.',
   },
   helicoptero: { // Tiger
@@ -128,7 +128,9 @@ export const TIPOS = {
 const REAPARICION = 15, ABANDONO = 60, TILT_MAX = 0.5, MARGEN_AIRE = 30; // el avión puede salir 30 m del área de juego (y vuelve solo)
 const params = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Vector3(), _f = new THREE.Vector3(), _g = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Vector3(), _f = new THREE.Vector3(), _g = new THREE.Vector3(), _h = new THREE.Vector3(), _i = new THREE.Vector3();
+// [Host] Puntería: si el caño apunta a menos de esto del punto de la mira, el tiro sale de la boca HACIA ese punto.
+const TOL_MIRA = 0.03;
 const angulo = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const contarTris = (obj) => { let t = 0; obj.traverse((o) => { if (o.isMesh && o.visible) t += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; }); return t; };
 
@@ -445,6 +447,7 @@ class Vehiculo {
   /** Baja al conductor al costado libre más cercano. */
   bajar(forzado = false) {
     const G = this.G, j = this.conductor; if (!j) return;
+    this.miraDesviada = false; const mr = document.getElementById('mira-real'); if (mr) mr.style.display = 'none';
     if (this.def.aereo) return this.bajarAereo(j, forzado);
     const d = this.def, f = this.adelante, der = _b.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw)); // +X local
     const lados = [[der, d.hx + 0.9], [der.clone().negate(), d.hx + 0.9], [f.clone().negate(), d.hz + 0.9], [f, d.hz + 0.9]];
@@ -552,6 +555,7 @@ class Vehiculo {
       G.camera.getWorldDirection(_a);
       const o = this.origenMira(_g), hit = G.rayo(o, _a, { max: d.canon.alcance, ignorar: this });
       const T = hit ? hit.punto : _b.copy(_a).multiplyScalar(d.canon.alcance).add(o);
+      (this.miraT ??= new THREE.Vector3()).copy(T);
       this.torreta.getWorldPosition(_c);
       yawObj = angulo(Math.atan2(T.x - _c.x, T.z - _c.z) - this.yaw);
       this.canon.getWorldPosition(_c);
@@ -564,9 +568,51 @@ class Vehiculo {
     this.torreta.rotation.y = this.yawTorreta;
     this.canon.rotation.x = -this.elev;
     this.canon.position.copy(this.canonBase); this.canon.position.z -= this.retroceso * 0.35;
+    this.miraCanon(controla);
     this.recarga = Math.max(0, this.recarga - dt);
     if (controla && G.input.disparar && this.recarga <= 0) this.disparar();
     if (d.ametr) this.actualizarAmetr(dt, controla);
+  }
+  /** [Host] Puntería real del caño: ¿llega al punto de la mira? Si no (límite de elevación, torreta todavía girando), el tiro
+   *  sale por el caño y #mira-real marca dónde pega de verdad. Deja this.miraDesviada y this.puntoReal. */
+  miraCanon(controla) {
+    const G = this.G, el = document.getElementById('mira-real');
+    if (!controla || !this.miraT) { this.miraDesviada = false; if (el) el.style.display = 'none'; return; }
+    this.objeto.updateMatrixWorld(true);
+    const boca = this.boca.getWorldPosition(_h), dir = _i.set(0, 0, 1).applyQuaternion(this.canon.getWorldQuaternion(_q)).normalize();
+    const alc = this.def.canon.alcance, hit = G.rayo(boca, dir, { max: alc, ignorar: this });
+    const R = (this.puntoReal ??= new THREE.Vector3());
+    if (hit) R.copy(hit.punto); else if (dir.y < -1e-3 && boca.y > 0 && boca.y / -dir.y < alc) R.copy(dir).multiplyScalar(boca.y / -dir.y).add(boca); else R.copy(dir).multiplyScalar(alc).add(boca); // el piso (y = 0) no es una caja
+    const L = _d.subVectors(this.miraT, boca).length(); _d.divideScalar(L || 1);
+    this.miraDesviada = _d.angleTo(dir) > TOL_MIRA;
+    if (!this.miraDesviada && L > 1) { // el caño llega, pero algo tapa la línea boca→mira (paralaje: el caño está más abajo que la cámara)
+      const sep = this.def.bocaSep ?? (this.def.canones ? 1.44 : 0), q = this.canon.getWorldQuaternion(_q);
+      for (const lado of sep > 0.3 ? [-sep, sep] : [0]) { // antiaéreo: los dos caños separados
+        const b = _f.set(lado, 0, 0).applyQuaternion(q).add(boca), d2 = _c.subVectors(this.miraT, b), L2 = d2.length(); d2.divideScalar(L2 || 1);
+        const h2 = G.rayo(b, d2, { max: L2, ignorar: this });
+        if (h2 && h2.dist < L2 - 0.6) { this.miraDesviada = true; this.puntoReal.copy(h2.punto); break; }
+      }
+      if (!this.miraDesviada && this.bocaAmetr && controla && G.input.disparar2) { // coaxial: está corrida, puede quedar tapada aunque el cañón no
+        const b = this.bocaAmetr.getWorldPosition(_f), d2 = _c.subVectors(this.miraT, b), L2 = d2.length(); d2.divideScalar(L2 || 1);
+        const h2 = G.rayo(b, d2, { max: L2, ignorar: this });
+        if (h2 && h2.dist < L2 - 0.6) { this.miraDesviada = true; this.puntoReal.copy(h2.punto); }
+      }
+    }
+    if (!el) return;
+    if (!this.miraDesviada) { el.style.display = 'none'; return; }
+    _d.copy(this.puntoReal).project(G.camera);
+    if (_d.z > 1) { el.style.display = 'none'; return; }
+    el.style.display = 'block'; el.style.left = ((_d.x + 1) * 50).toFixed(2) + '%'; el.style.top = ((1 - _d.y) * 50).toFixed(2) + '%';
+  }
+  /** [Host] Dirección del tiro desde 'boca': hacia el punto de la mira si el caño llega (sin paralaje cámara/caño),
+   *  si no, la del caño. Solo para el jugador; los bots tiran por el caño. */
+  dirTiro(boca, dirCanon, out) {
+    out.copy(dirCanon);
+    if (this.conductor !== this.G.jugador || !this.miraT) return out;
+    _h.subVectors(this.miraT, boca); const L = _h.length(); if (L < 0.5) return out;
+    _h.divideScalar(L);
+    if (_h.angleTo(dirCanon) <= TOL_MIRA) out.copy(_h);
+    return out;
   }
   /** [Host] Ametralladora coaxial de los tanques: clic derecho / Q (celular: botón AMETR.). Cinta con recarga al vaciarse. */
   actualizarAmetr(dt, controla) {
@@ -578,9 +624,10 @@ class Vehiculo {
     this.objeto.updateMatrixWorld(true);
     const boca = this.bocaAmetr.getWorldPosition(new THREE.Vector3());
     const q = this.canon.getWorldQuaternion(_q), dir = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
-    // que converja en el punto que marca el cañón (el caño coaxial está corrido unos cm)
-    const h = G.rayo(this.boca.getWorldPosition(_d), dir, { max: k.alcance, ignorar: this });
-    if (h) dir.subVectors(h.punto, boca).normalize();
+    // que converja en el punto de la mira si el caño llega; si no, en el punto que marca el cañón (#mira-real)
+    const yo = this.conductor === G.jugador && this.miraT;
+    const meta = yo ? (this.miraDesviada ? this.puntoReal : this.miraT) : (() => { const h = G.rayo(this.boca.getWorldPosition(_d), dir, { max: k.alcance, ignorar: this }); return h ? h.punto : null; })();
+    if (meta) dir.subVectors(meta, boca).normalize();
     dir.x += (Math.random() - 0.5) * 2 * k.disp; dir.y += (Math.random() - 0.5) * 2 * k.disp; dir.z += (Math.random() - 0.5) * 2 * k.disp; dir.normalize();
     this.tiroRapido(boca, dir, k);
   }
@@ -590,8 +637,9 @@ class Vehiculo {
     this.recarga = k.recarga; this.retroceso = 1; if (c === G.jugador) this.sacudida = 0.45;
     this.objeto.updateMatrixWorld(true);
     const boca = this.boca.getWorldPosition(new THREE.Vector3());
-    const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(this.canon.getWorldQuaternion(_q)).normalize();
-    const hit = G.rayo(boca, dir, { max: k.alcance, ignorar: this });
+    const dir = this.dirTiro(boca, new THREE.Vector3(0, 0, 1).applyQuaternion(this.canon.getWorldQuaternion(_q)).normalize(), new THREE.Vector3());
+    let hit = G.rayo(boca, dir, { max: k.alcance, ignorar: this });
+    if (!hit && dir.y < -1e-3 && boca.y > 0 && boca.y / -dir.y < k.alcance) hit = { punto: dir.clone().multiplyScalar(boca.y / -dir.y).add(boca), actor: null }; // [Host] el obús pega en el piso (no pasa por abajo del mapa)
     const fin = hit ? hit.punto.clone() : dir.clone().multiplyScalar(k.alcance).add(boca);
     G.efectos?.fogonazo(boca); G.efectos?.trazadora(boca, fin);
     G.emit('disparo', { tirador: c, origen: boca.clone(), destino: fin.clone(), arma: 'CAÑÓN', vehiculo: this });
@@ -621,12 +669,14 @@ class Vehiculo {
     const q = this.canon.getWorldQuaternion(_q), sep = this.def.bocaSep ?? (this.def.canones ? 1.44 : 0.1);
     const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
     if (sep > 0.3) { // caños separados (antiaéreo): los dos convergen en el punto al que apunta el centro
-      const h = G.rayo(boca, dir, { max: k.alcance, ignorar: this }), meta = boca.clone().addScaledVector(dir, h ? h.dist : 80);
+      const h = G.rayo(boca, dir, { max: k.alcance, ignorar: this });
+      const meta = c === G.jugador && this.miraT ? (this.miraDesviada ? this.puntoReal : this.miraT).clone() : boca.clone().addScaledVector(dir, h ? h.dist : 80);
       boca.add(_a.set(this._cano ? sep : -sep, 0, 0).applyQuaternion(q)); dir.subVectors(meta, boca).normalize();
       dir.x += (Math.random() - 0.5) * 2 * k.disp; dir.y += (Math.random() - 0.5) * 2 * k.disp; dir.z += (Math.random() - 0.5) * 2 * k.disp; dir.normalize();
     } else { // como siempre: dispersión en ejes del caño
       boca.add(_a.set(this._cano ? sep : -sep, 0, 0).applyQuaternion(q));
-      dir.set((Math.random() - 0.5) * 2 * k.disp, (Math.random() - 0.5) * 2 * k.disp, 1).applyQuaternion(q).normalize();
+      this.dirTiro(boca, dir, dir);
+      dir.x += (Math.random() - 0.5) * 2 * k.disp; dir.y += (Math.random() - 0.5) * 2 * k.disp; dir.z += (Math.random() - 0.5) * 2 * k.disp; dir.normalize();
     }
     return this.tiroRapido(boca, dir, k);
   }
@@ -820,9 +870,27 @@ class Vehiculo {
       this.recargaA[i] = Math.max(0, this.recargaA[i] - dt);
       if (this.municion[i] <= 0 && this.recargaA[i] <= 0) this.municion[i] = d.armas[i].cargador;
     }
+    this.miraAereo(yo);
     if (!yo) return;
     const quiere = [I.disparar, I.disparar2];
     for (let i = 0; i < d.armas.length; i++) if (quiere[i] && this.recargaA[i] <= 0 && this.municion[i] > 0) this.dispararAereo(i);
+  }
+  /** [Host] Aéreos: el cañón apunta a la mira dentro de un cono; si la mira queda afuera, tira por la nariz y #mira-real lo marca. */
+  miraAereo(yo) {
+    const G = this.G, el = document.getElementById('mira-real'), k = this.def.armas[0];
+    if (!yo || !k || k.tipo === 'bomba') { this.miraDesviada = false; if (el && this.conductor === G.jugador) el.style.display = 'none'; return; }
+    this.objeto.updateMatrixWorld(true);
+    const boca = _h.set(...this.def.bocas[0]); this.chasis.localToWorld(boca);
+    const nariz = _i.set(0, 0, 1).applyQuaternion(this.chasis.getWorldQuaternion(_q)).normalize();
+    const P = this.puntoMira(_c);
+    this.miraDesviada = _d.subVectors(P, boca).normalize().angleTo(nariz) > (k.cono ?? 0.5);
+    if (!this.miraDesviada) { if (el) el.style.display = 'none'; return; }
+    const hit = G.rayo(boca, nariz, { max: k.alcance, ignorar: this }), R = (this.puntoReal ??= new THREE.Vector3());
+    if (hit) R.copy(hit.punto); else if (nariz.y < -1e-3 && boca.y > 0 && boca.y / -nariz.y < k.alcance) R.copy(nariz).multiplyScalar(boca.y / -nariz.y).add(boca); else R.copy(nariz).multiplyScalar(k.alcance).add(boca);
+    if (!el) return;
+    _d.copy(R).project(G.camera);
+    if (_d.z > 1) { el.style.display = 'none'; return; }
+    el.style.display = 'block'; el.style.left = ((_d.x + 1) * 50).toFixed(2) + '%'; el.style.top = ((1 - _d.y) * 50).toFixed(2) + '%';
   }
   /** [Host] Origen del rayo de la mira: sobre la línea de la cámara, a la altura del vehículo. Lo que está entre la cámara y
    *  el vehículo (un zombi o un soldado pegado atrás) queda detrás del caño: no puede tapar la mira ni torcer la torreta. */
@@ -849,7 +917,12 @@ class Vehiculo {
     if (k.tipo === 'bomba') return G.vehiculos?.proyectiles?.lanzar(this, boca, this.v3.clone().multiplyScalar(0.9), k);
     const dir = this.puntoMira(new THREE.Vector3()).sub(boca).normalize();
     if (dir.angleTo(nariz) > (k.cono ?? 0.5)) dir.copy(nariz);
-    if (k.tipo === 'cohete') { this.sacudida = Math.min(0.25, this.sacudida + 0.08); return G.vehiculos?.proyectiles?.lanzar(this, boca, dir.multiplyScalar(k.vel).add(this.v3), k); }
+    if (k.tipo === 'cohete') { // [Host] sin heredar la velocidad del aéreo (corría el tiro de costado) y compensando la caída
+      this.sacudida = Math.min(0.25, this.sacudida + 0.08);
+      const P = this.puntoMira(_h), t = P.distanceTo(boca) / k.vel;
+      if (dir.angleTo(nariz) <= (k.cono ?? 0.5)) { P.y += 0.5 * 9.8 * (k.grav ?? 0) * t * t; dir.subVectors(P, boca).normalize(); }
+      return G.vehiculos?.proyectiles?.lanzar(this, boca, dir.multiplyScalar(k.vel), k);
+    }
     if (this.conductor === G.jugador) this.sacudida = Math.min(0.15, this.sacudida + 0.03);
     dir.x += (Math.random() - 0.5) * 2 * k.disp; dir.y += (Math.random() - 0.5) * 2 * k.disp; dir.normalize();
     return this.tiroRapido(boca, dir, k);

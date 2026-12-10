@@ -1,6 +1,6 @@
 // ECHO OF WAR · service worker simple: guarda todo para jugar sin internet.
 // Rutas relativas al scope (GitHub Pages sirve bajo /echo-of-war/).
-const VERSION = 'eow-7ea23a9b52';
+const VERSION = 'eow-e7e8ab3bd1';
 const ARCHIVOS = [
  "./",
  "assets/img/icono-25-vs-25.png",

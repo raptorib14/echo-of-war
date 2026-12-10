@@ -48,6 +48,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 #mira i { position: absolute; background: #fff6e6; box-shadow: 0 0 0 1px rgba(58,42,30,.55); }
 #mira i:nth-child(1) { width: 2px; height: 8px; left: -1px; top: -14px; } #mira i:nth-child(2) { width: 2px; height: 8px; left: -1px; top: 6px; }
 #mira i:nth-child(3) { width: 8px; height: 2px; left: -14px; top: -1px; } #mira i:nth-child(4) { width: 8px; height: 2px; left: 6px; top: -1px; }
+/* [Host] mira secundaria: adonde pega de verdad el caño cuando no llega a la mira (límite de elevación / torreta girando) */
+#mira-real { position: absolute; display: none; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #ff5a3c; border-radius: 50%; box-shadow: 0 0 0 1px rgba(58,42,30,.55); pointer-events: none; }
 #hitmarker { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; opacity: 0; transform: rotate(45deg);
   background: linear-gradient(#fff6e6,#fff6e6) center/2px 100% no-repeat, linear-gradient(#fff6e6,#fff6e6) center/100% 2px no-repeat;
   -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px); }
