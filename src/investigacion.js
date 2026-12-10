@@ -10,6 +10,7 @@
 //    resumenPartida(), reiniciar(), vehiculos (lista de nodos), RECOMPENSAS. Eventos: 'investigacion:rp',
 //    'investigacion:desbloqueado'.
 // ======================================================================
+import { NODOS_PHANOX } from './vehiculos-phanox.js'; // [Host] todos los vehículos del paquete PHANOX
 const CLAVE = 'eow_invest';
 
 /** Nodos del árbol. `id` coincide con la clave de TIPOS en vehiculos.js. (`futuro: true` = todavía no existe el modelo; hoy no hay ninguno.) */
@@ -26,6 +27,7 @@ export const NODOS = [
   { id: 'helicoptero', nombre: 'HELICÓPTERO DE ATAQUE', rama: 'AÉREOS', req: 'todoterreno', costo: 2200 },
   { id: 'avion', nombre: 'AVIÓN DE ATAQUE', rama: 'AÉREOS', req: 'helicoptero', costo: 3000 },
 ];
+NODOS.push(...NODOS_PHANOX);
 
 /** Cuánto vale cada cosa. Una partida de TDM normal (≈8 bajas, victoria) ronda 250–300 RP: el segundo vehículo cuesta 2–3 partidas. */
 export const RECOMPENSAS = {

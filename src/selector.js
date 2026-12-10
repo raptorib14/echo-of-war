@@ -8,15 +8,27 @@
 // ======================================================================
 import { TIPOS } from './vehiculos.js';
 import { NODOS, RECOMPENSAS } from './investigacion.js';
+import { RAMAS } from './vehiculos-phanox.js';
 import { MAPAS } from './mapa.js';
 
 const $ = (id) => document.getElementById(id);
-const IMG = { todoterreno: 'assets/img/veh-todoterreno.webp', tanque: 'assets/img/veh-tanque.webp', camion_artillado: 'assets/img/veh-camion-artillado.webp', tanque_pesado: 'assets/img/veh-tanque-pesado.webp', tanque_ligero: 'assets/img/veh-tanque-ligero.webp', blindado: 'assets/img/veh-blindado.webp', antiaereo: 'assets/img/veh-antiaereo.webp', helicoptero: 'assets/img/veh-helicoptero.webp', avion: 'assets/img/veh-avion.webp', pie: 'assets/img/veh-pie.webp' };
+const IMG_ = { todoterreno: 'assets/img/veh-todoterreno.webp', tanque: 'assets/img/veh-tanque.webp', camion_artillado: 'assets/img/veh-camion-artillado.webp', tanque_pesado: 'assets/img/veh-tanque-pesado.webp', tanque_ligero: 'assets/img/veh-tanque-ligero.webp', blindado: 'assets/img/veh-blindado.webp', antiaereo: 'assets/img/veh-antiaereo.webp', helicoptero: 'assets/img/veh-helicoptero.webp', avion: 'assets/img/veh-avion.webp', pie: 'assets/img/veh-pie.webp' };
 const CLAVE_ELECCION = 'eow_vehiculo', CLAVE_MAPA = 'eow_mapa';
 /** Último mapa elegido (localStorage), o el que pide ?mapa= en la URL. */
 export function mapaGuardado() {
   const q = new URLSearchParams(location.search).get('mapa'); if (MAPAS[q]) return q;
   try { const m = localStorage.getItem(CLAVE_MAPA); return MAPAS[m] ? m : 'pueblo'; } catch { return 'pueblo'; }
+}
+// [Host] Con todo el paquete PHANOX hay ~58 vehículos: ícono veh-<id>.webp para los nuevos y categorías (chips) que llevan a cada rama.
+const IMG = new Proxy(IMG_, { get: (o, id) => o[id] ?? (TIPOS[id] ? `assets/img/veh-${String(id).replace(/_/g, '-')}.webp` : undefined) });
+const ordenados = () => { const ns = NODOS.filter((n) => !n.futuro), base = ns.filter((n) => n.base), resto = ns.filter((n) => !n.base); return [...base, ...RAMAS.flatMap((r) => resto.filter((n) => n.rama === r)), ...resto.filter((n) => !RAMAS.includes(n.rama))]; };
+/** Barra de categorías encima de un contenedor con scroll: tocar una rama lleva a su primer elemento. */
+function chips(cont, id, primero) {
+  let bar = document.getElementById(id);
+  if (!bar) { bar = document.createElement('div'); bar.id = id; bar.className = 'cats'; cont.parentNode.insertBefore(bar, cont); }
+  const ramas = RAMAS.filter((r) => NODOS.some((n) => n.rama === r && !n.base && !n.futuro));
+  bar.innerHTML = ramas.map((r) => `<button class="cat" data-rama="${r}">${r} <small>${NODOS.filter((n) => n.rama === r && !n.base).length}</small></button>`).join('');
+  for (const b of bar.querySelectorAll('.cat')) b.addEventListener('click', () => { const e = primero(b.dataset.rama); if (!e) return; e.scrollIntoView({ block: 'nearest', inline: 'start' }); for (const x of bar.querySelectorAll('.cat')) x.classList.toggle('activa', x === b); });
 }
 const NOMBRES_MODO = { tdm: 'TEAM DEATHMATCH', convoy: 'CONVOY HACK', zombies: 'ZOMBIES', '25v25': '25 VS 25', sandbox: 'SANDBOX · TODO DESBLOQUEADO (SOLO EN ESTE MODO)' };
 
@@ -63,10 +75,11 @@ export function crearSelector(G, { alComenzar, alElegirMapa }) {
   // ---------- Selector ----------
   function guardada() { try { return localStorage.getItem(CLAVE_ELECCION) ?? 'pie'; } catch { return 'pie'; } }
   function pintarSelector() {
-    const ids = ['pie', ...NODOS.filter((n) => !n.futuro).map((n) => n.id)];
+    const ids = ['pie', ...ordenados().map((n) => n.id)];
+    chips(el.cartas, 'sel-cats', (r) => el.cartas.querySelector(`.vcarta[data-rama="${r}"]`));
     el.cartas.innerHTML = ids.map((id) => {
       const f = ficha(id), nodo = NODOS.find((n) => n.id === id), bloq = id !== 'pie' && !I.puedeUsar(id, modo);
-      return `<button class="vcarta ${bloq ? 'bloqueada' : ''} ${id === eleccion ? 'elegida' : ''}" data-id="${id}" ${bloq ? 'aria-disabled="true"' : ''}>
+      return `<button class="vcarta ${bloq ? 'bloqueada' : ''} ${id === eleccion ? 'elegida' : ''}" data-id="${id}" data-rama="${nodo?.base ? 'BASE' : nodo?.rama ?? 'BASE'}" ${bloq ? 'aria-disabled="true"' : ''}>
         <div class="vimg"><img src="${IMG[id]}" alt="${f.nombre}" draggable="false">${bloq ? '<span class="candado" aria-hidden="true"></span>' : ''}</div>
         <h3>${f.nombre}</h3>
         ${barra('VELOCIDAD', f.vel, `${f.kmh} km/h`)}${barra('BLINDAJE', f.res, id === 'pie' ? '—' : `${TIPOS[id].vida} PV`)}
@@ -111,7 +124,9 @@ export function crearSelector(G, { alComenzar, alElegirMapa }) {
   function pintarArbol() {
     const ramas = [...new Set(NODOS.filter((n) => !n.base).map((n) => n.rama))];
     const base = NODOS.find((n) => n.base);
-    el.arbol.innerHTML = `<div class="raiz">${nodoHTML(base)}</div><div class="ramas">${ramas.map((r) => `<div class="rama"><span class="rama-nombre">${r}</span>${NODOS.filter((n) => n.rama === r && !n.base).map((n) => `<span class="flecha" aria-hidden="true"></span>${nodoHTML(n)}`).join('')}</div>`).join('')}</div>`;
+    ramas.sort((a, b) => RAMAS.indexOf(a) - RAMAS.indexOf(b));
+    chips(el.arbol, 'inv-cats', (r) => el.arbol.querySelector(`.rama[data-rama="${r}"]`));
+    el.arbol.innerHTML = `<div class="raiz">${nodoHTML(base)}</div><div class="ramas">${ramas.map((r) => `<div class="rama" data-rama="${r}"><span class="rama-nombre">${r}</span>${NODOS.filter((n) => n.rama === r && !n.base).map((n) => `<span class="flecha" aria-hidden="true"></span>${nodoHTML(n)}`).join('')}</div>`).join('')}</div>`;
     for (const b of el.arbol.querySelectorAll('.nodo')) b.addEventListener('click', () => {
       const id = b.dataset.id, n = NODOS.find((x) => x.id === id), est = I.estado(id);
       const msg = $('inv-msg');

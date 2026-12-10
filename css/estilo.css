@@ -48,8 +48,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 #mira i { position: absolute; background: #fff6e6; box-shadow: 0 0 0 1px rgba(58,42,30,.55); }
 #mira i:nth-child(1) { width: 2px; height: 8px; left: -1px; top: -14px; } #mira i:nth-child(2) { width: 2px; height: 8px; left: -1px; top: 6px; }
 #mira i:nth-child(3) { width: 8px; height: 2px; left: -14px; top: -1px; } #mira i:nth-child(4) { width: 8px; height: 2px; left: 6px; top: -1px; }
-/* [Host] mira secundaria: adonde pega de verdad el caño cuando no llega a la mira (límite de elevación / torreta girando) */
-#mira-real { position: absolute; display: none; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid #ff5a3c; border-radius: 50%; box-shadow: 0 0 0 1px rgba(58,42,30,.55); pointer-events: none; }
 #hitmarker { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; opacity: 0; transform: rotate(45deg);
   background: linear-gradient(#fff6e6,#fff6e6) center/2px 100% no-repeat, linear-gradient(#fff6e6,#fff6e6) center/100% 2px no-repeat;
   -webkit-mask: radial-gradient(circle, transparent 5px, #000 5.5px); mask: radial-gradient(circle, transparent 5px, #000 5.5px); }
@@ -238,3 +236,29 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
   #inv-arbol .raiz .nodo { width: clamp(100px, 13vw, 130px); }
   #inv-arbol .raiz { padding-right: 12px; } #inv-arbol .raiz::after { width: 12px; } .flecha { width: 14px; }
 }
+
+/* ---------- [Host] Todos los vehículos PHANOX: categorías y scroll en selector e investigación ---------- */
+.cats { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 2px 6px 6px; }
+.cat { font-family: inherit; font-size: 13px; letter-spacing: .08em; background: var(--texto); color: var(--arena); border: 2px solid var(--texto); padding: 3px 8px; cursor: pointer; }
+.cat small { opacity: .7; font-size: 10px; } .cat.activa { background: var(--oxido); border-color: var(--oxido); color: #fff6e6; }
+#sel-cartas { justify-content: flex-start; scroll-snap-type: x proximity; } #sel-cartas .vcarta { scroll-snap-align: start; }
+#inv-arbol { overflow: auto !important; max-height: calc(100dvh - 190px); justify-content: flex-start; align-items: flex-start; }
+#inv-arbol .ramas { display: flex !important; flex-direction: column; gap: 10px; }
+#inv-arbol .rama { flex-wrap: nowrap; }
+@media (max-height: 520px) { .cats { gap: 3px; margin: 0 4px 3px; } .cat { font-size: 10px; padding: 2px 5px; } #inv-arbol { max-height: calc(100dvh - 120px); } }
+/* [Host] árbol con 8 ramas: la base arriba y cada rama es una fila con su propio scroll horizontal */
+#inv-arbol { display: block !important; width: 100%; box-sizing: border-box; }
+#inv-arbol .raiz { display: flex; justify-content: center; padding: 0 0 4px !important; } #inv-arbol .raiz::after { display: none !important; }
+#inv-arbol .raiz .nodo { flex-direction: row !important; width: auto !important; max-width: 92vw; height: auto; align-items: center; gap: 8px; }
+#inv-arbol .raiz .nimg { width: 90px !important; aspect-ratio: 2 / 1 !important; flex: none; }
+#inv-arbol .ramas { display: flex !important; flex-direction: column; align-items: stretch; gap: 8px; }
+#inv-arbol .rama { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 14px 4px 4px !important; scroll-snap-type: x proximity; }
+#inv-arbol .rama .nodo { flex: 0 0 auto; scroll-snap-align: start; }
+#inv-arbol .rama-nombre { position: sticky !important; left: 0; top: 0 !important; align-self: flex-start; margin-top: -14px; margin-right: 4px; }
+#inv-arbol .rama > .flecha:first-of-type { display: none; }
+/* [Host] Sandbox con 58 vehículos: categorías y lista con scroll */
+#sandbox-panel { max-height: 94dvh; box-sizing: border-box; max-width: 96vw; }
+.sb-vehs { overflow-y: auto; max-height: 34dvh; width: 100%; padding-right: 4px; }
+.sb-cat { margin-bottom: 6px; } .sb-cat-nombre { display: block; font-size: 11px; letter-spacing: .14em; opacity: .8; margin: 2px 0 3px; }
+.sb-chips { margin: 0; } .sb-veh .boton { font-size: 12px; }
+@media (max-height: 520px) { .sb-vehs { max-height: 30dvh; } .sb-chips .cat { font-size: 10px; padding: 2px 5px; } #sandbox-panel > .sb-grilla:first-of-type { grid-template-columns: repeat(4, minmax(110px, 1fr)); } }

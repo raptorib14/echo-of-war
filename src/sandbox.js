@@ -3,6 +3,9 @@
 //  hora del día y reinicio del progreso de investigación. Se abre con B (PC) o con el botón ☰.
 // ======================================================================
 import * as THREE from 'three';
+import { TIPOS } from './vehiculos.js';
+import { NODOS } from './investigacion.js';
+import { RAMAS } from './vehiculos-phanox.js';
 
 const ACCIONES = [
   ['bot-enemigo', '+ BOT ENEMIGO'], ['bot-aliado', '+ BOT ALIADO'], ['zombi', '+ ZOMBI'],
@@ -20,7 +23,12 @@ export function crearPanelSandbox(G, { Zombies, lugar }) {
   const capa = document.createElement('div'); capa.id = 'sandbox-capa'; document.body.append(capa);
   const boton = document.createElement('button'); boton.id = 'btn-sandbox'; boton.className = 'boton chico'; boton.textContent = G.tactil ? '☰' : '☰ SANDBOX (B)';
   const panel = document.createElement('div'); panel.id = 'sandbox-panel'; panel.hidden = true;
-  panel.innerHTML = `<h3>SANDBOX</h3><div class="sb-grilla">${ACCIONES.map(([id, t]) => `<button class="boton chico" data-sb="${id}">${t}</button>`).join('')}</div><p class="sb-msg" id="sb-msg">Todo está desbloqueado en este modo. No se gana ni se pierde investigación.</p><button class="boton" data-sb="cerrar">CERRAR</button>`;
+  // [Host] 58 vehículos: acciones generales arriba y los vehículos por categoría (chips que llevan a cada rama, lista con scroll)
+  const esVeh = (id) => !!TIPOS[id], generales = ACCIONES.filter(([id]) => !esVeh(id));
+  const ramaDe = (id) => { const n = NODOS.find((x) => x.id === id); return !n || n.base ? 'RUEDAS' : n.rama; };
+  const cats = RAMAS.filter((r) => Object.keys(TIPOS).some((id) => ramaDe(id) === r));
+  const vehHTML = cats.map((r) => `<div class="sb-cat" data-cat="${r}"><span class="sb-cat-nombre">${r}</span><div class="sb-grilla sb-veh">${Object.keys(TIPOS).filter((id) => ramaDe(id) === r).map((id) => `<button class="boton chico" data-sb="${id}">+ ${TIPOS[id].nombre}${TIPOS[id].tipo === 'avion' ? ' (EN EL AIRE)' : ''}</button>`).join('')}</div></div>`).join('');
+  panel.innerHTML = `<h3>SANDBOX</h3><div class="sb-grilla">${generales.map(([id, t]) => `<button class="boton chico" data-sb="${id}">${t}</button>`).join('')}</div><div class="cats sb-chips">${cats.map((r) => `<button class="cat" data-sbcat="${r}">${r}</button>`).join('')}</div><div class="sb-vehs">${vehHTML}</div><p class="sb-msg" id="sb-msg">Todo está desbloqueado en este modo. No se gana ni se pierde investigación.</p><button class="boton" data-sb="cerrar">CERRAR</button>`;
   capa.append(boton, panel);
   const verCapa = G.alActualizar(() => { capa.style.display = G.estado === 'jugando' ? '' : 'none'; }, { siempre: true });
   const msg = (t) => { panel.querySelector('#sb-msg').textContent = t; };
@@ -52,6 +60,7 @@ export function crearPanelSandbox(G, { Zombies, lugar }) {
     },
     cerrar() { abrir(false); },
   };
+  for (const id of Object.keys(TIPOS)) acciones[id] ??= () => vehiculo(id); // [Host] todos los vehículos
   async function bot(eq) {
     if ((G.bots?.bots.length ?? 0) >= MAX.bots) return msg(`Máximo ${MAX.bots} bots.`);
     const b = await G.bots.agregar(eq); if (!b) return;
@@ -74,6 +83,7 @@ export function crearPanelSandbox(G, { Zombies, lugar }) {
     if (si) { G.input.disparar = false; G.input.soltarBloqueo(); etiqueta('hora', `HORA: ${NOMBRE_HORA[G.ambiente.horaActual]}`); }
     else if (!G.tactil && G.estado === 'jugando') G.input.pedirBloqueo();
   }
+  panel.addEventListener('click', (e) => { const c = e.target.closest('[data-sbcat]'); if (c) { e.stopPropagation(); panel.querySelector(`.sb-cat[data-cat="${c.dataset.sbcat}"]`)?.scrollIntoView({ block: 'start' }); for (const x of panel.querySelectorAll('[data-sbcat]')) x.classList.toggle('activa', x === c); return; } });
   panel.addEventListener('click', (e) => { const b = e.target.closest('[data-sb]'); if (!b) return; e.stopPropagation(); Promise.resolve(acciones[b.dataset.sb]?.()).catch((err) => console.error(err)); });
   for (const ev of ['touchstart', 'pointerdown', 'mousedown']) panel.addEventListener(ev, (e) => e.stopPropagation()); // que no dispare ni mueva la cámara
   boton.addEventListener('click', (e) => { e.stopPropagation(); abrir(); });
