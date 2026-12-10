@@ -15,6 +15,7 @@
 //  G.vehiculos = { lista, ... } (shim; ver NOTAS-GEMINI.md).
 // ======================================================================
 import * as THREE from 'three';
+import { centroDe } from './radar.js';
 import { geometriaFusionada, materialVertice, PALETA } from './core.js';
 import { TIPOS_PHANOX } from './vehiculos-phanox.js'; // [Host] todos los vehículos del paquete PHANOX
 
@@ -123,7 +124,8 @@ export const TIPOS = {
     explosion: 6, arma: 'CAÑÓN + BOMBAS', desc: 'Vuelo arcade: aparece en el aire. Cañón rotativo y bombas.',
   },
 };
-Object.assign(TIPOS, TIPOS_PHANOX); // [Host] vehículos de todo el paquete (datos en vehiculos-phanox.js)
+Object.assign(TIPOS, TIPOS_PHANOX);
+for (const id of ['katyusha', 'sandhammer_155', 'karl_geraet', 'sturmtiger']) if (TIPOS[id]) TIPOS[id].artilleria = true; // [Host] artillería: fijado + parábola al blanco // [Host] vehículos de todo el paquete (datos en vehiculos-phanox.js)
 // `trepa` = alto máximo de utilería baja que el vehículo pasa por encima (ver BAJOS en mapa.js). Por encima de eso es sólido.
 //   TODOTERRENO 1,0 · BLINDADO 1,1 · CAMIÓN 1,15 · TANQUE LIGERO 1,2 · ANTIAÉREO 1,25 · TANQUE 1,3 · TANQUE PESADO 1,55 m.
 //   Las cercas de madera las tumban todos. Los aéreos no trepan: vuelan (y chocan).
@@ -620,6 +622,7 @@ class Vehiculo {
     this.recarga = k.recarga; this.retroceso = 1; if (c === G.jugador) this.sacudida = 0.45;
     this.objeto.updateMatrixWorld(true);
     const boca = this.boca.getWorldPosition(new THREE.Vector3());
+    if (this.tiroArtilleria(boca, k, 'CAÑÓN')) return null; // [Host] artillería con blanco fijado: obús en parábola
     const t = this.tiroHaciaMira(boca, new THREE.Vector3(0, 0, 1).applyQuaternion(this.canon.getWorldQuaternion(_q)).normalize(), {});
     const origen = t.origen, dir = t.dir;
     let hit = G.rayo(origen, dir, { max: k.alcance, ignorar: this });
@@ -640,6 +643,23 @@ class Vehiculo {
     danioArea(G, centro, k.radio, k.area, info, this, golpeado);
     return hit;
   }
+  /** [Host] Artillería del jugador con blanco fijado (G.fijado): calcula la parábola para caer sobre el blanco, con predicción de
+   *  su movimiento (velocidad estimada × tiempo de vuelo, iterado). Sin fijado devuelve false y el tiro va a la mira como siempre. */
+  tiroArtilleria(boca, k, armaDanio, disp = 0) {
+    const G = this.G, F = G.fijado;
+    if (!this.def.artilleria || this.conductor !== G.jugador || !F?.listo || F.tipo !== 'artilleria' || !F.blanco?.vivo) return false;
+    const pool = G.vehiculos?.proyectiles; if (!pool) return false;
+    const c0 = centroDe(F.blanco, new THREE.Vector3()), P = c0.clone(), g = 9.8;
+    if (Math.hypot(c0.x - boca.x, c0.z - boca.z) < 35) return false; // alcance mínimo de la parábola: más cerca, tiro directo a la mira
+    let t = 1;
+    for (let i = 0; i < 3; i++) { const dh = Math.hypot(P.x - boca.x, P.z - boca.z); t = THREE.MathUtils.clamp(2 * Math.sqrt(2 * Math.max(5, dh * 0.12) / g), 1.2, 5); /* arco alto: cima ≈ 12 % de la distancia, ≥ 5 m */ P.copy(c0).addScaledVector(F.vel, t); P.y = c0.y + F.vel.y * t; }
+    if (disp) { P.x += (Math.random() - 0.5) * 2 * disp; P.z += (Math.random() - 0.5) * 2 * disp; }
+    const vel = new THREE.Vector3((P.x - boca.x) / t, (P.y - boca.y + 0.5 * g * t * t) / t, (P.z - boca.z) / t);
+    this.elevArt = Math.atan2(vel.y, Math.hypot(vel.x, vel.z)); // (informativo para el HUD/pruebas)
+    pool.lanzar(this, boca, vel, { tipo: armaDanio === 'COHETE' ? 'cohete' : 'bomba', grav: 1, directo: k.directo, area: k.area, radio: k.radio, armaDanio, artilleria: true });
+    if (this.conductor === G.jugador) this.sacudida = Math.min(0.45, this.sacudida + 0.1);
+    return true;
+  }
   /** [Host] Autocañón (CAMIÓN ARTILLADO): tiro rápido alternando caños, cargador y recarga larga. */
   dispararAuto() {
     const G = this.G, k = this.def.canon, c = this.conductor;
@@ -653,6 +673,7 @@ class Vehiculo {
     const q = this.canon.getWorldQuaternion(_q), sep = this.def.bocaSep ?? (this.def.canones ? 1.44 : 0.1);
     const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
     boca.add(_a.set(this._cano ? sep : -sep, 0, 0).applyQuaternion(q));
+    if (this.def.artilleria && this.tiroArtilleria(boca, k, 'COHETE', 1.2)) return null; // [Host] Katyusha fijada: cohetes en parábola al blanco
     let origen = boca;
     if (c === G.jugador) { // [Host] jugador: siempre al punto de la mira
       const t = this.tiroHaciaMira(boca, dir, {}); origen = t.origen; dir.copy(t.dir);
@@ -885,7 +906,14 @@ class Vehiculo {
       // [Host] proyectiles del jugador: al punto de la mira. Cohete recto (sin caída ni velocidad heredada); la bomba mantiene la caída
       // y se le calcula la velocidad para que caiga en ese punto.
       const t = this.tiroHaciaMira(boca, nariz, {}), P = t.P, o = t.origen;
-      if (k.tipo === 'cohete') { this.sacudida = Math.min(0.25, this.sacudida + 0.08); return G.vehiculos?.proyectiles?.lanzar(this, o, P.clone().sub(o).normalize().multiplyScalar(k.vel), { ...k, grav: 0 }, boca); }
+      if (k.tipo === 'cohete') {
+        this.sacudida = Math.min(0.25, this.sacudida + 0.08);
+        const F = G.fijado, b = F?.listo && F.tipo === 'misil' ? F.blanco : null; // [Host] con blanco fijado el misil lo sigue (giro limitado)
+        const meta = b ? centroDe(b, new THREE.Vector3()) : P;
+        const x = G.vehiculos?.proyectiles?.lanzar(this, o, meta.clone().sub(o).normalize().multiplyScalar(k.vel), { ...k, grav: 0 }, boca);
+        if (x && b) { x.blanco = b; x.giro = k.giro ?? 2.4; }
+        return x;
+      }
       const v = this.velBomba(o, P, k);
       return G.vehiculos?.proyectiles?.lanzar(this, o, v, k, boca);
     }
@@ -1034,7 +1062,7 @@ function crearProyectiles(G, explosiones) {
     return { m, vivo: false, p: new THREE.Vector3(), v: new THREE.Vector3(), t: 0, k: null, de: null, tirador: null };
   });
   let n = 0;
-  const _dir = new THREE.Vector3();
+  const _dir = new THREE.Vector3(), _q2 = new THREE.Vector3();
   function explotar(x, punto, actor) {
     const k = x.k, info = { atacante: x.tirador, arma: k.armaDanio, punto: punto.clone(), zona: 'cuerpo' };
     x.vivo = false; x.m.visible = false;
@@ -1048,7 +1076,7 @@ function crearProyectiles(G, explosiones) {
   return {
     lanzar(de, boca, vel, k, visual = boca) {
       const x = pool[n++ % pool.length];
-      Object.assign(x, { vivo: true, t: 0, k, de, tirador: de.conductor });
+      Object.assign(x, { vivo: true, t: 0, k, de, tirador: de.conductor, blanco: null, giro: 0 });
       x.p.copy(boca); x.v.copy(vel); x.m.geometry = k.tipo === 'bomba' ? geoB : geo; x.m.visible = true; x.m.position.copy(boca);
       G.efectos?.fogonazo(visual);
       G.emit('disparo', { tirador: de.conductor, origen: boca.clone(), destino: boca.clone().addScaledVector(vel, 1), arma: k.armaDanio, vehiculo: de });
@@ -1059,12 +1087,18 @@ function crearProyectiles(G, explosiones) {
         if (!x.vivo) continue;
         // [Host] integración exacta con gravedad constante (velocidad media del paso): sin el error de Euler que a pocos fps
         // (dt 0,1 s) corría la caída varios metros
+        if (x.blanco) { // [Host] misil guiado: gira hacia el blanco con giro limitado (si el blanco es rápido, se puede esquivar)
+          if (!x.blanco.vivo || x.blanco.oculto) x.blanco = null;
+          else { const vel = x.v.length(), q = centroDe(x.blanco, _q2).sub(x.p).normalize(), d0 = _dir.copy(x.v).normalize(), ang = d0.angleTo(q), max = x.giro * dt;
+            if (ang > 1e-4) { d0.lerp(q, Math.min(1, max / ang)).normalize(); x.v.copy(d0).multiplyScalar(vel); } }
+        }
         const vy0 = x.v.y; x.t += dt; x.v.y -= 9.8 * x.k.grav * dt; const vyM = (vy0 + x.v.y) / 2;
         _dir.set(x.v.x, vyM, x.v.z); const paso = _dir.length() * dt; _dir.normalize();
         const hit = G.rayo(x.p, _dir, { max: paso + 0.2, ignorar: x.de });
         if (hit) { explotar(x, hit.punto, hit.actor); continue; }
         const y0 = x.p.y; x.p.x += x.v.x * dt; x.p.y += vyM * dt; x.p.z += x.v.z * dt;
         const suelo = G.colisiones.sueloEn(x.p.x, x.p.z, x.p.y + 0.2, 0.3, 0.3);
+        if (x.k.artilleria && x.v.y > 0 && x.t < 0.6) { x.m.position.copy(x.p); x.m.lookAt(_dir.add(x.p)); continue; } // [Host] obús/cohete de artillería subiendo: no explota contra el techo del propio lanzador
         if (x.p.y <= suelo && y0 > suelo) { const f = -dt * (suelo - x.p.y) / (y0 - x.p.y); x.p.x += x.v.x * f; x.p.y += vyM * f; x.p.z += x.v.z * f; } // [Host] explota donde cruza el piso, no un paso más allá
         if (x.p.y <= suelo || x.t > 7) { x.p.y = Math.max(x.p.y, suelo); explotar(x, x.p, null); continue; }
         x.m.position.copy(x.p); x.m.lookAt(_dir.add(x.p));

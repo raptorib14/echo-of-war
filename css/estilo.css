@@ -262,3 +262,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 .sb-cat { margin-bottom: 6px; } .sb-cat-nombre { display: block; font-size: 11px; letter-spacing: .14em; opacity: .8; margin: 2px 0 3px; }
 .sb-chips { margin: 0; } .sb-veh .boton { font-size: 12px; }
 @media (max-height: 520px) { .sb-vehs { max-height: 30dvh; } .sb-chips .cat { font-size: 10px; padding: 2px 5px; } #sandbox-panel > .sb-grilla:first-of-type { grid-template-columns: repeat(4, minmax(110px, 1fr)); } }
+
+/* [Host] Radar (arriba a la izquierda en PC; en celu a la izquierda, debajo de la vida) y recuadro de fijado */
+#radar { position: absolute; left: max(14px, env(safe-area-inset-left)); top: max(26px, calc(env(safe-area-inset-top) + 20px)); width: 150px; height: 150px; pointer-events: none; }
+.es-tactil #radar { left: max(70px, calc(env(safe-area-inset-left) + 64px)); top: 104px; width: 100px; height: 100px; } /* a la derecha de la palanca de altura, arriba del joystick */
+#fijado { position: absolute; left: 0; top: 0; border: 2px dashed #ffd36b; pointer-events: none; transition: width .08s, height .08s; box-sizing: border-box; }
+#fijado.listo { border: 3px solid #ff3b2f; box-shadow: 0 0 0 1px rgba(20,14,10,.7); }
+#fijado span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 3px; font-size: 12px; letter-spacing: .1em; white-space: nowrap; color: #ffd36b; text-shadow: 0 1px 0 rgba(20,14,10,.9); }
+#fijado.listo span { color: #ff3b2f; }
+#fijado[hidden] { display: none; }
+

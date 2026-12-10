@@ -6,6 +6,7 @@ import { crearMapa, distRuta } from './mapa.js';
 import { crearInput } from './input.js';
 import { crearEfectos } from './efectos.js';
 import { crearHUD } from './hud.js';
+import { crearRadar } from './radar.js';
 import { crearJugador } from './jugador.js';
 import { precargarSoldados } from './soldado.js';
 import { crearPartida } from './partida.js';
@@ -56,6 +57,7 @@ G.on('mapa:listo', aplicarNiebla);
 crearEfectos(G);
 crearInput(G, canvas);
 crearHUD(G);
+crearRadar(G); // [Host] radar + fijado de blanco
 crearAudio(G);
 crearInvestigacion(G);
 let selector = null;
