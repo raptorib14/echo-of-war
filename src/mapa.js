@@ -198,7 +198,9 @@ export async function crearMapa(G, id = 'pueblo') {
   }
 
   // Suelo de arena (base de la paleta, con grano suave).
-  const tamSuelo = datos.suelo?.tam ?? 420, repSuelo = datos.suelo?.repeat ?? 70; // 5x: 720 m, x120 (mismo grano: 6 m por tile)
+  // [Host · viernes] El plano es más grande que lo que la niebla deja ver (si no, el borde curvo se asoma en la vista aérea). Mismo grano: 6 m por tile y
+  // repeticiones PARES (el centro cae en un borde de tile, como antes: el nivel calle no cambia).
+  const tamBase = Math.max(datos.suelo?.tam ?? 420, datos.suelo ? 2000 : 640), repSuelo = 2 * Math.ceil(tamBase / 12), tamSuelo = repSuelo * 6;
   const arenaTex = texturaArena(datos.colorSuelo, 7); arenaTex.repeat.set(repSuelo, repSuelo);
   const suelo = new THREE.Mesh(new THREE.PlaneGeometry(tamSuelo, tamSuelo), new THREE.MeshLambertMaterial({ map: arenaTex }));
   suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; suelo.name = 'suelo'; raiz.add(suelo);

@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { centroDe } from './radar.js';
 import { geometriaFusionada, materialVertice, PALETA } from './core.js';
 import { TIPOS_PHANOX } from './vehiculos-phanox.js'; // [Host] todos los vehículos del paquete PHANOX
+import { crearExplosionesFx } from './explosiones.js';
 
 const BASE = 'assets/modelos/vehiculos/';
 export const TIPOS = {
@@ -210,34 +211,9 @@ function manchaVehiculo(hx, hz) {
   m.rotation.x = -Math.PI / 2; m.position.y = 0.04; m.name = 'mancha'; return m;
 }
 
-// ---------- Explosiones (pool barato, colores de la paleta) ----------
-function crearExplosiones(G) {
-  const geo = new THREE.IcosahedronGeometry(1, 1);
-  const pool = Array.from({ length: 6 }, (_, i) => {
-    const fuego = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: PALETA.adobe, transparent: true, depthWrite: false }));
-    const humo = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: PALETA.sombra, transparent: true, depthWrite: false }));
-    fuego.visible = humo.visible = false; fuego.name = `explosion_${i}`; humo.name = `humo_${i}`;
-    G.scene.add(fuego, humo); return { fuego, humo, t: 1, r: 1 };
-  });
-  let k = 0;
-  return {
-    lanzar(p, r = 3) {
-      const e = pool[k++ % pool.length]; e.t = 0; e.r = r;
-      e.fuego.position.copy(p); e.humo.position.copy(p); e.fuego.visible = e.humo.visible = true;
-      G.efectos?.impacto(p, 'roca', 10); G.efectos?.fogonazo(p);
-    },
-    actualizar(dt) {
-      for (const e of pool) {
-        if (e.t >= 1) continue; e.t = Math.min(1, e.t + dt / 0.9);
-        const f = Math.min(1, e.t * 3.2), s = e.t;
-        e.fuego.scale.setScalar(e.r * (0.35 + 0.65 * f)); e.fuego.material.opacity = Math.max(0, 0.95 - f * 0.95);
-        e.humo.scale.setScalar(e.r * (0.3 + 0.9 * s)); e.humo.position.y += dt * 1.2; e.humo.material.opacity = 0.55 * (1 - s);
-        if (e.t >= 1) e.fuego.visible = e.humo.visible = false;
-      }
-    },
-    quitar() { for (const e of pool) { G.scene.remove(e.fuego, e.humo); e.fuego.material.dispose(); e.humo.material.dispose(); } geo.dispose(); },
-  };
-}
+// ---------- Explosiones: flipbooks de viernes (src/explosiones.js) ----------
+// [Host] Antes eran icosferas; ahora delega en crearExplosionesFx. lanzar(p, r, { tipo, radio, aire, luz }) — r viejo = 0.75·radio.
+function crearExplosiones(G) { return crearExplosionesFx(G); }
 
 // ---------- Vehículo ----------
 let contador = 0;
@@ -404,7 +380,7 @@ class Vehiculo {
     // y con 0 emitiría 'muerte' del vehículo (feed duplicado y un punto regalado).
     const G = this.G; this.vivo = false; this.vida = Math.max(this.vida, 1e-3);
     const p = this.centro(new THREE.Vector3());
-    this.ex.lanzar(p, this.def.explosion ?? (this.def.torreta ? 5 : 3.6));
+    { const r = this.def.explosion ?? (this.def.torreta ? 5 : 3.6); this.ex.lanzar(p, r, { tipo: 'misil', radio: r }); }
     const c = this.conductor;
     if (c) {
       this.bajar(true);
@@ -639,7 +615,7 @@ class Vehiculo {
       if (c === G.jugador && golpeado.equipo && golpeado.equipo !== c.equipo) G.emit('jugador:acierto', { zona: 'cuerpo', actor: golpeado });
     }
     const centro = fin.clone().addScaledVector(dir, -0.4);
-    this.ex.lanzar(centro, 3.2);
+    this.ex.lanzar(centro, 3.2, { tipo: (k.radio ?? 4.3) >= 3 ? 'misil' : 'bala', radio: k.radio ?? 4.3 });
     danioArea(G, centro, k.radio, k.area, info, this, golpeado);
     return hit;
   }
@@ -708,12 +684,12 @@ class Vehiculo {
         if (v === this || v === golpeado || !v.vivo || !v.def.aereo) continue;
         v.centro(_a); const t = THREE.MathUtils.clamp(_b.subVectors(_a, boca).dot(dir), 0, largo);
         const cerca = _c.copy(boca).addScaledVector(dir, t);
-        if (cerca.distanceTo(_a) < k.proximidad) { G.danio(v, k.directoAereo * 0.6, { ...info, punto: cerca.clone() }); this.ex.lanzar(cerca, 1.6); }
+        if (cerca.distanceTo(_a) < k.proximidad) { G.danio(v, k.directoAereo * 0.6, { ...info, punto: cerca.clone() }); this.ex.lanzar(cerca, 1.6, { tipo: 'misil', radio: 1.5, aire: true, luz: false }); }
       }
     }
     if (!hit) return null;
     G.efectos?.impacto(fin, hit.caja?.material ?? 'roca', 3);
-    if (k.area > 0) danioArea(G, fin.clone().addScaledVector(dir, -0.3), k.radio, k.area, info, this, golpeado);
+    if (k.area > 0) { danioArea(G, fin.clone().addScaledVector(dir, -0.3), k.radio, k.area, info, this, golpeado); this.ex.lanzar(fin, k.radio * 0.75, { tipo: 'bala', radio: Math.min(k.radio, 2.9), luz: false, aire: hit.actor?.def?.aereo ? true : undefined }); }
     return hit;
   }
 
@@ -1069,7 +1045,8 @@ function crearProyectiles(G, explosiones) {
     if (actor && actor !== x.de) G.danio(actor, k.directo, info);
     // el centro de la explosión, un poco antes de la superficie: si no, la línea de visión arranca adentro de la caja
     const c = punto.clone().addScaledVector(_dir.copy(x.v).normalize(), -0.4); c.y += 0.2;
-    explosiones.lanzar(c, k.radio * 0.75);
+    const tipoEx = k.armaDanio === 'BOMBA' || k.tipo === 'bomba' ? 'bomba' : k.armaDanio === 'AUTOCAÑÓN' || k.radio < 3 ? 'bala' : 'misil';
+    explosiones.lanzar(c, k.radio * 0.75, { tipo: tipoEx, radio: k.radio, aire: actor?.def?.aereo ? true : undefined });
     danioArea(G, c, k.radio, k.area, info, x.de, actor);
     G.emit('explosion', { punto: punto.clone(), radio: k.radio, atacante: x.tirador });
   }

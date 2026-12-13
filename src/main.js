@@ -36,14 +36,24 @@ const MODOS = [
 // ---------- Carga ----------
 THREE.DefaultLoadingManager.onProgress = (_u, cargados, total) => { $('carga-barra').style.transform = `scaleX(${cargados / total})`; };
 // [Host · 5x] En calidad baja, los mapas grandes usan niebla y far más cortos (?niebla5x=NN para probar otro valor).
+// [Host · viernes] Alta/media en mapas 5x: la niebla empieza más lejos que la diagonal del mapa (240×180 → 300 m) y llena el plano de arena (1400 m) antes del borde.
+// far grande a propósito: el cielo (esfera a 0,97·far) tiene que quedar más lejos que niebla/cos(ángulo de la esquina de pantalla) ≈ niebla ÷ 0,5; si no, el corte esfera/piso dibuja un arco visible en los costados.
+const GRANDE = { alta: { cerca: 300, niebla: 450, lejos: 900 }, media: { cerca: 300, niebla: 430, lejos: 860 } };
+// Baja: 56 m en celular y en PC (como antes). Medido en PC baja: 64 m → +12 % de triángulos y 25v25 pueblo 34,7 → 24,7 fps; 72/90/120 peor. Con 56 el borde del plano ni se ve. (?niebla5x=NN para probar otro)
 const NIEBLA_5X_BAJA = +(params.get('niebla5x') ?? 56);
 const cortoBaja = () => !!(G.mapa?.grande && G.calidad === 'baja');
-function lejosActual() { return cortoBaja() ? NIEBLA_5X_BAJA + 6 : (G.Q.lejos ?? 600); }
+function nieblaActual() {
+  if (cortoBaja()) return { cerca: Math.round(NIEBLA_5X_BAJA * 0.27), niebla: NIEBLA_5X_BAJA, lejos: NIEBLA_5X_BAJA + 6, cieloK: 0.8 };
+  const g = G.mapa?.grande && GRANDE[G.calidad];
+  if (g) return { ...g, cieloK: 0.97 }; // el cielo queda justo adentro del far, pasada la niebla total (si no, tapa el piso con un corte)
+  return { cerca: G.Q.nieblaCerca ?? 40, niebla: G.Q.niebla, lejos: G.Q.lejos ?? 600, cieloK: 0.8 };
+}
+function lejosActual() { return nieblaActual().lejos; }
 function aplicarNiebla() {
   const f = G.scene.fog; if (!f) return;
-  f.near = cortoBaja() ? Math.round(NIEBLA_5X_BAJA * 0.27) : (G.Q.nieblaCerca ?? 40); f.far = cortoBaja() ? NIEBLA_5X_BAJA : G.Q.niebla;
-  G.camera.far = lejosActual(); G.camera.updateProjectionMatrix();
-  const cielo = G.ambiente?.cielo; if (cielo) cielo.scale.setScalar((lejosActual() * 0.8) / ((G.Q.lejos ?? 600) * 0.8)); // la esfera del cielo queda adentro del far
+  const n = nieblaActual(); f.near = n.cerca; f.far = n.niebla;
+  G.camera.far = n.lejos; G.camera.updateProjectionMatrix();
+  const cielo = G.ambiente?.cielo; if (cielo) cielo.scale.setScalar((n.lejos * n.cieloK) / ((G.Q.lejos ?? 600) * 0.8)); // la esfera del cielo queda adentro del far
 }
 function redimensionar() {
   const w = innerWidth, h = innerHeight;
