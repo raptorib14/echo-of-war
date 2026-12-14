@@ -20,6 +20,7 @@ import { crearSelector, mapaGuardado } from './selector.js';
 import { crearAudio } from './audio.js';
 import { crearCodigos } from './codigos.js';
 import { crearPase } from './pase.js';
+import { crearRecompensa } from './recompensa.js';
 
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -74,6 +75,7 @@ crearAudio(G);
 crearInvestigacion(G);
 crearCodigos(G); // [Host] canje de códigos desde el menú
 crearPase(G); // [Host] pase de batalla gratis T1 SIROCO + niveles de cuenta
+crearRecompensa(G); // [Host] ventana ¡RECIBISTE! al reclamar o canjear
 let selector = null;
 
 let sesion = null; // { bots, vehiculos }

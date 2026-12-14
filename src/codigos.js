@@ -57,11 +57,14 @@ export function crearCodigos(G) {
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(usados)); } catch { /* sin almacenamiento */ } };
   const I = () => G.investigacion;
 
+  const chico = !!G.tactil;
+  const iconoVeh = (id) => 'assets/img/veh-' + String(id).replace(/_/g, '-') + '.webp';
   function aplicar(c) {
-    if (c.tipo === 'rp') { I().ganar(c.rp, 'código'); return c.texto; }
-    const ids = c.tipo === 'todos' ? existentes().map((n) => n.id) : existentes().filter((n) => n.rama === c.rama).map((n) => n.id);
-    const nuevos = I().desbloquear(ids);
-    return c.texto + (nuevos ? ' (' + nuevos + ')' : '');
+    if (c.tipo === 'rp') { I().ganar(c.rp, 'código'); return { texto: c.texto, items: [{ id: 'rp', icono: 'assets/pase/iconos' + (chico ? '128' : '') + '/rp_' + (c.rp >= 1500 ? 1000 : 500) + '.webp', nombre: c.rp + ' RP', tipo: 'rp', cantidad: c.rp }] }; }
+    const nodos = c.tipo === 'todos' ? existentes() : existentes().filter((n) => n.rama === c.rama);
+    const nuevos = nodos.filter((n) => I().estado(n.id) !== 'investigado');
+    I().desbloquear(nodos.map((n) => n.id));
+    return { texto: c.texto + (nuevos.length ? ' (' + nuevos.length + ')' : ''), items: nuevos.map((n) => ({ id: n.id, icono: iconoVeh(n.id), nombre: n.nombre, tipo: 'vehiculo' })) };
   }
 
   /** Canjea un texto. Devuelve { estado: 'valido'|'invalido'|'usado'|'vacio', mensaje }. */
@@ -72,9 +75,9 @@ export function crearCodigos(G) {
     if (!c) return { estado: 'invalido', mensaje: 'CÓDIGO INVÁLIDO' };
     const ya = usados.includes(h);
     if (ya && !c.repetible) return { estado: 'usado', mensaje: 'ESTE CÓDIGO YA FUE USADO' };
-    const t = aplicar(c);
+    const { texto: t, items } = aplicar(c);
     if (!ya) { usados.push(h); guardar(); }
-    return { estado: 'valido', mensaje: (ya ? 'YA CANJEADO · ' : '¡CÓDIGO CANJEADO! ') + t, repetido: ya };
+    return { estado: 'valido', mensaje: (ya ? 'YA CANJEADO · ' : '¡CÓDIGO CANJEADO! ') + t, repetido: ya, items };
   }
 
   // ---------- Pantalla ----------
@@ -82,7 +85,7 @@ export function crearCodigos(G) {
   function mostrar(r) { el.msg.textContent = r.mensaje; el.msg.className = 'sub ' + r.estado; }
   async function intentar() {
     const r = await canjear(el.inp.value); mostrar(r);
-    if (r.estado === 'valido') el.inp.value = '';
+    if (r.estado === 'valido') { el.inp.value = ''; if (r.items?.length) { if (G.tactil) el.inp.blur(); G.recompensa?.mostrar({ origen: 'CÓDIGO DE CANJE', items: r.items }); } } // [Host] ventana ¡RECIBISTE!
     if (r.estado !== 'valido') { el.inp.classList.remove('sacudir'); void el.inp.offsetWidth; el.inp.classList.add('sacudir'); }
     return r;
   }

@@ -204,29 +204,46 @@ export function crearPase(G) {
     else if (!datos.desbloqueados.includes(r.id)) datos.desbloqueados.push(r.id);
   }
   const sobranteDisp = () => { if (!T) return 0; const s = T.sobrante; return Math.max(0, Math.min(s.maxVeces, Math.floor(Math.max(0, datos.xpPase - xpTier50()) / s.cadaXp)) - datos.sobrante); };
-  function reclamarTier(k) {
+  function reclamarTier(k, mostrar = false) {
     if (!T || k < 1 || k > tierDe(datos.xpPase) || datos.tiersReclamados.includes(k)) return false;
     const t = T.tiers[k - 1]; datos.tiersReclamados.push(k); for (const r of t.recompensas) otorgar(r); guardar();
+    if (mostrar) ventana('TIER ' + k, t.recompensas);
     G.emit('pase:reclamado', { tipo: 'tier', n: k, recompensas: t.recompensas.map((r) => r.id) }); pintarMenu(); return true;
   }
-  function reclamarNivel(n) {
+  function reclamarNivel(n, mostrar = false) {
     if (!N || n < 1 || n > nivelDe(datos.xpCuenta) || datos.nivelesReclamados.includes(n)) return false;
     const x = N.niveles[n - 1]; datos.nivelesReclamados.push(n); for (const r of x.recompensas) otorgar(r); guardar();
+    if (mostrar) ventana('NIVEL DE CUENTA ' + n, x.recompensas);
     G.emit('pase:reclamado', { tipo: 'nivel', n, recompensas: x.recompensas.map((r) => r.id) }); pintarMenu(); return true;
   }
-  function reclamarSobrante() { const k = sobranteDisp(); if (!k) return 0; datos.sobrante += k; I().ganar(T.sobrante.recompensa.cantidad * k, 'pase'); guardar(); return k; }
+  function reclamarSobrante(mostrar = false) { const k = sobranteDisp(); if (!k) return 0; datos.sobrante += k; I().ganar(T.sobrante.recompensa.cantidad * k, 'pase'); guardar(); if (mostrar) ventana('BONUS PASADO EL TIER 50', [{ ...T.sobrante.recompensa, cantidad: T.sobrante.recompensa.cantidad * k }]); return k; }
   function pendientes() {
     if (!T || !N) return 0; let p = 0;
     for (let k = 1; k <= tierDe(datos.xpPase); k++) if (!datos.tiersReclamados.includes(k)) p++;
     for (let n = 1; n <= nivelDe(datos.xpCuenta); n++) if (!datos.nivelesReclamados.includes(n)) p++;
     return p + sobranteDisp();
   }
-  function reclamarTodo() {
-    let c = 0;
-    for (let k = 1; k <= tierDe(datos.xpPase); k++) if (reclamarTier(k)) c++;
-    for (let n = 1; n <= nivelDe(datos.xpCuenta); n++) if (reclamarNivel(n)) c++;
-    c += reclamarSobrante(); pintarMenu(); return c;
+  function reclamarTodo(mostrar = false) {
+    let c = 0; const recibidas = [];
+    for (let k = 1; k <= tierDe(datos.xpPase); k++) if (!datos.tiersReclamados.includes(k) && reclamarTier(k)) { c++; recibidas.push(...T.tiers[k - 1].recompensas); }
+    for (let n = 1; n <= nivelDe(datos.xpCuenta); n++) if (!datos.nivelesReclamados.includes(n) && reclamarNivel(n)) { c++; recibidas.push(...N.niveles[n - 1].recompensas); }
+    const sob = sobranteDisp(); if (sob) { reclamarSobrante(); c += sob; for (let i = 0; i < sob; i++) recibidas.push(T.sobrante.recompensa); }
+    pintarMenu(); if (mostrar && recibidas.length) ventana('RECLAMAR TODO', recibidas); return c;
   }
+  /** [Host] ventana ¡RECIBISTE! con estas recompensas del pase. Los RP se juntan en una sola tarjeta con la suma. */
+  function ventana(origen, recs) {
+    const items = []; let rp = 0, rpIcono = null;
+    for (const rec of recs) {
+      const r = def(rec);
+      if (r.tipo === 'rp') { rp += +r.cantidad || 0; rpIcono ??= icono(r); continue; }
+      const it = { id: r.id, icono: icono(r), nombre: r.nombre, tipo: r.tipo, cantidad: r.cantidad };
+      if (TIPOS_EQUIPO.includes(r.tipo)) it.equipar = { tipo: r.tipo, id: r.id };
+      items.push(it);
+    }
+    if (rp > 0) items.push({ id: 'rp', icono: rpIcono, nombre: rp + ' RP', tipo: 'rp', cantidad: rp });
+    G.recompensa?.mostrar({ origen, items });
+  }
+
 
   // ---------- equipar ----------
   function equipar(tipo, id) {
@@ -338,16 +355,16 @@ export function crearPase(G) {
     const t = ev.target.closest('button'); if (!t || t.disabled) return;
     if (t.dataset.tab) { pestana = t.dataset.tab; pintar(); return; }
     const card = t.closest('.ptier');
-    if (card?.dataset.tier) { reclamarTier(+card.dataset.tier); pintar(); return; }
-    if (card?.dataset.sobrante) { reclamarSobrante(); pintar(); return; }
-    if (t.dataset.nivel) { reclamarNivel(+t.dataset.nivel); pintar(); return; }
+    if (card?.dataset.tier) { reclamarTier(+card.dataset.tier, true); pintar(); return; }
+    if (card?.dataset.sobrante) { reclamarSobrante(true); pintar(); return; }
+    if (t.dataset.nivel) { reclamarNivel(+t.dataset.nivel, true); pintar(); return; }
     if (t.dataset.equipar) { equipar(t.dataset.equipar, t.dataset.id || null); pintar(); return; }
   });
   function abrir() { $('menu').classList.remove('visible'); el.classList.add('visible'); pintar(); }
   function cerrar() { el.classList.remove('visible'); $('menu').classList.add('visible'); pintarMenu(); }
   $('btn-pase')?.addEventListener('click', abrir);
   $('pase-volver')?.addEventListener('click', cerrar);
-  $('pase-reclamar-todo')?.addEventListener('click', () => { reclamarTodo(); pintar(); });
+  $('pase-reclamar-todo')?.addEventListener('click', () => { reclamarTodo(true); pintar(); });
   $('perfil-menu')?.addEventListener('click', () => { pestana = 'equipo'; abrir(); });
 
   // ---------- carga de datos ----------

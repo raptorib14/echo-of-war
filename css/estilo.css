@@ -379,3 +379,48 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
   .pe-fila h3 { font-size: 11px; } .pe-item { height: 44px; min-width: 44px; } .pe-item img { width: 38px; height: 38px; }
 }
 
+
+/* ===================== [Host] ventana ¡RECIBISTE! (pase y códigos) ===================== */
+.rec-fondo { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); box-sizing: border-box; background: rgba(20,14,10,.62); }
+.rec-fondo[hidden] { display: none; }
+.rec-caja { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(760px, 94vw); max-height: 94dvh; box-sizing: border-box; padding: 18px 22px 16px; background: linear-gradient(180deg, rgba(219,203,167,.99), rgba(205,166,114,.98)); color: var(--texto); border: 3px solid var(--texto); box-shadow: 0 10px 0 rgba(20,14,10,.35); }
+.rec-fondo.visible .rec-caja { animation: rec-entra .28s cubic-bezier(.2, 1.3, .4, 1) both; }
+.rec-fondo.visible .rec-item { animation: rec-item .32s ease-out both; }
+@keyframes rec-entra { from { opacity: 0; transform: translateY(18px) scale(.92); } to { opacity: 1; transform: none; } }
+@keyframes rec-item { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+.rec-caja h2 { margin: 0; font-weight: normal; font-size: clamp(30px, 5vw, 48px); letter-spacing: .08em; line-height: 1; text-align: center; }
+#rec-origen { margin: 0; font-size: 15px; letter-spacing: .16em; opacity: .8; min-height: 1em; }
+#rec-lista { width: 100%; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; padding: 4px; box-sizing: border-box; }
+#rec-lista.una { display: flex; justify-content: center; }
+.rec-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; background: rgba(58,42,30,.88); color: var(--arena); text-align: center; }
+#rec-lista.una .rec-item { width: min(240px, 70vw); padding: 14px 10px; }
+.rec-ico { width: 84px; height: 84px; display: grid; place-items: center; }
+#rec-lista.una .rec-ico { width: 140px; height: 140px; }
+.rec-ico img { max-width: 100%; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
+.rec-nom { font-size: 13px; letter-spacing: .05em; line-height: 1.15; }
+#rec-lista.una .rec-nom { font-size: 20px; }
+.rec-tipo { font-size: 11px; letter-spacing: .12em; color: var(--oliva-claro); }
+.rec-cant { font-weight: normal; font-size: 16px; color: #ffd36b; }
+#rec-lista.una .rec-cant { font-size: 24px; }
+#rec-total { margin: 0; font-size: 20px; letter-spacing: .1em; color: var(--oxido); }
+#rec-total[hidden] { display: none; }
+.rec-botones { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.rec-botones .boton { min-width: 180px; }
+.rec-botones .boton.secundario { color: var(--texto); border-color: var(--texto); }
+.rec-botones .boton[hidden] { display: none; }
+.rec-botones .boton:focus-visible { outline: 3px solid #ffd36b; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .rec-fondo.visible .rec-caja, .rec-fondo.visible .rec-item { animation: none; } }
+@media (max-height: 520px) {
+  .rec-caja { width: min(720px, 92vw); max-height: 96dvh; gap: 4px; padding: 8px 12px 8px; }
+  .rec-caja h2 { font-size: 24px; }
+  #rec-origen { font-size: 11px; }
+  #rec-lista { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; }
+  .rec-item { padding: 4px 3px; gap: 1px; }
+  #rec-lista.una .rec-item { width: min(200px, 50vw); padding: 6px 8px; }
+  .rec-ico { width: 52px; height: 52px; }
+  #rec-lista.una .rec-ico { width: 84px; height: 84px; }
+  .rec-nom { font-size: 10px; } #rec-lista.una .rec-nom { font-size: 15px; }
+  .rec-tipo { font-size: 9px; } .rec-cant { font-size: 12px; } #rec-lista.una .rec-cant { font-size: 17px; }
+  #rec-total { font-size: 14px; }
+  .rec-botones .boton { min-width: 130px; font-size: 14px; padding: 4px 16px; }
+}
