@@ -34,7 +34,7 @@ export class Arma {
     const hit = G.rayo(origen, _d, { max: this.def.alcance, ignorar: tirador });
     const boca = tirador.posBoca ? tirador.posBoca(_b) : _b.copy(origen);
     const fin = hit ? hit.punto : _d.clone().multiplyScalar(this.def.alcance).add(origen);
-    G.efectos?.fogonazo(boca); G.efectos?.trazadora(boca, fin);
+    G.efectos?.fogonazo(boca); G.efectos?.trazadora(boca, fin, tirador === G.jugador);
     tirador.disparoRetroceso?.();
     G.emit('disparo', { tirador, origen: boca.clone(), destino: fin.clone(), arma: this });
     if (hit) {

@@ -10,9 +10,10 @@ export function crearEfectos(G) {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
   const lineas = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, fog: false, depthWrite: false, toneMapped: false }));
   lineas.frustumCulled = false; scene.add(lineas);
-  const traz = Array.from({ length: N }, () => ({ vida: 0, a: new THREE.Vector3(), b: new THREE.Vector3() }));
+  const traz = Array.from({ length: N }, () => ({ vida: 0, a: new THREE.Vector3(), b: new THREE.Vector3(), propia: false }));
   let it = 0;
   const cTraz = new THREE.Color('#fff1c2');
+  let cPropia = null; // [Host · pase] trazadora equipada: solo las balas del jugador
 
   // Fogonazo: sprite aditivo.
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
@@ -39,7 +40,9 @@ export function crearEfectos(G) {
   let itP = 0;
 
   const E = {
-    trazadora(a, b) { const t = traz[it++ % N]; t.a.copy(a); t.b.copy(b); t.vida = 0.07; },
+    trazadora(a, b, propia = false) { const t = traz[it++ % N]; t.a.copy(a); t.b.copy(b); t.vida = 0.07; t.propia = propia; },
+    /** [Host · pase] color de la trazadora del jugador (hex) o null para la de siempre. */
+    colorPropio(hex) { cPropia = hex ? new THREE.Color(hex) : null; },
     fogonazo(p) { const f = flashes[itF++ % flashes.length]; f.s.position.copy(p); f.s.visible = true; f.vida = 0.05; f.s.material.rotation = Math.random() * 6; f.s.scale.setScalar(0.45 + Math.random() * 0.25); },
     impacto(p, material = 'adobe', n = 3) {
       G.audio?.tocar('impacto', { pos: p, material, minIntervalo: 35, clave: 'imp' });
@@ -54,7 +57,7 @@ export function crearEfectos(G) {
     for (const t of traz) {
       const a = t.vida > 0 ? Math.max(0, t.vida / 0.07) : 0; t.vida -= dt;
       pos.set([t.a.x, t.a.y, t.a.z, t.b.x, t.b.y, t.b.z], k * 6);
-      const c = cTraz.clone().multiplyScalar(a); col.set([c.r * 0.2, c.g * 0.2, c.b * 0.2, c.r, c.g, c.b], k * 6); k++;
+      const c = (t.propia && cPropia ? cPropia : cTraz).clone().multiplyScalar(a); col.set([c.r * 0.2, c.g * 0.2, c.b * 0.2, c.r, c.g, c.b], k * 6); k++;
     }
     geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
     for (const f of flashes) if (f.s.visible && (f.vida -= dt) <= 0) f.s.visible = false;

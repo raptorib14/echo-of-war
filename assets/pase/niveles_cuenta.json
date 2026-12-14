@@ -1,0 +1,1840 @@
+{
+ "version": 1,
+ "nivelMax": 100,
+ "permanente": true,
+ "xp": {
+  "regla": "El mismo XP del pase. Se suma siempre, no se reinicia con la temporada.",
+  "formula": "xp(n) = 300 + 10*(n-2)   // n = 2..100 (nivel 1 = 0 XP)",
+  "xpTotalNivel100": 78210
+ },
+ "prestigio": {
+  "opcional": true,
+  "desde": 100,
+  "maximo": 5,
+  "reinicia": "el nivel vuelve a 1; se conserva todo lo desbloqueado",
+  "recompensas": [
+   {
+    "id": "prestigio_1",
+    "tipo": "prestigio",
+    "rareza": "epica",
+    "nombre": "PRESTIGIO I",
+    "icono": "iconos/prestigio_1.png",
+    "arte": "emblemas/prestigio_1.png",
+    "nivel": 1
+   },
+   {
+    "id": "prestigio_2",
+    "tipo": "prestigio",
+    "rareza": "epica",
+    "nombre": "PRESTIGIO II",
+    "icono": "iconos/prestigio_2.png",
+    "arte": "emblemas/prestigio_2.png",
+    "nivel": 2
+   },
+   {
+    "id": "prestigio_3",
+    "tipo": "prestigio",
+    "rareza": "epica",
+    "nombre": "PRESTIGIO III",
+    "icono": "iconos/prestigio_3.png",
+    "arte": "emblemas/prestigio_3.png",
+    "nivel": 3
+   },
+   {
+    "id": "prestigio_4",
+    "tipo": "prestigio",
+    "rareza": "legendaria",
+    "nombre": "PRESTIGIO IV",
+    "icono": "iconos/prestigio_4.png",
+    "arte": "emblemas/prestigio_4.png",
+    "nivel": 4
+   },
+   {
+    "id": "prestigio_5",
+    "tipo": "prestigio",
+    "rareza": "legendaria",
+    "nombre": "PRESTIGIO V",
+    "icono": "iconos/prestigio_5.png",
+    "arte": "emblemas/prestigio_5.png",
+    "nivel": 5
+   }
+  ],
+  "nota": "Cada prestigio da un emblema de prestigio y deja una estrella junto al nivel. No agrega poder."
+ },
+ "rarezas": {
+  "comun": {
+   "nombre": "COMÚN",
+   "color": "#ABA77E",
+   "pips": 1
+  },
+  "rara": {
+   "nombre": "RARA",
+   "color": "#4F9A94",
+   "pips": 2
+  },
+  "epica": {
+   "nombre": "ÉPICA",
+   "color": "#C06143",
+   "pips": 3
+  },
+  "legendaria": {
+   "nombre": "LEGENDARIA",
+   "color": "#E2B13C",
+   "pips": 4
+  }
+ },
+ "niveles": [
+  {
+   "nivel": 1,
+   "xpParaEsteNivel": 0,
+   "xpAcumulado": 0,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 2,
+   "xpParaEsteNivel": 300,
+   "xpAcumulado": 300,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 3,
+   "xpParaEsteNivel": 310,
+   "xpAcumulado": 610,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "emblema_estrella",
+     "tipo": "emblema",
+     "rareza": "comun",
+     "nombre": "EMBLEMA ESTRELLA",
+     "icono": "iconos/emblema_estrella.png",
+     "arte": "emblemas/emblema_estrella.png"
+    }
+   ]
+  },
+  {
+   "nivel": 4,
+   "xpParaEsteNivel": 320,
+   "xpAcumulado": 930,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 5,
+   "xpParaEsteNivel": 330,
+   "xpAcumulado": 1260,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "titulo_soldado",
+     "tipo": "titulo",
+     "rareza": "comun",
+     "nombre": "TÍTULO «SOLDADO»",
+     "icono": "iconos/titulo_soldado.png",
+     "texto": "SOLDADO"
+    }
+   ]
+  },
+  {
+   "nivel": 6,
+   "xpParaEsteNivel": 340,
+   "xpAcumulado": 1600,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 7,
+   "xpParaEsteNivel": 350,
+   "xpAcumulado": 1950,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "emblema_rayo",
+     "tipo": "emblema",
+     "rareza": "comun",
+     "nombre": "EMBLEMA RAYO",
+     "icono": "iconos/emblema_rayo.png",
+     "arte": "emblemas/emblema_rayo.png"
+    }
+   ]
+  },
+  {
+   "nivel": 8,
+   "xpParaEsteNivel": 360,
+   "xpAcumulado": 2310,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 9,
+   "xpParaEsteNivel": 370,
+   "xpAcumulado": 2680,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 10,
+   "xpParaEsteNivel": 380,
+   "xpAcumulado": 3060,
+   "hito": true,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_tanque",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA TANQUE",
+     "icono": "iconos/vehiculo_tanque.png",
+     "vehiculoId": "tanque"
+    }
+   ]
+  },
+  {
+   "nivel": 11,
+   "xpParaEsteNivel": 390,
+   "xpAcumulado": 3450,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 12,
+   "xpParaEsteNivel": 400,
+   "xpAcumulado": 3850,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "banner_pueblo_adobe",
+     "tipo": "banner",
+     "rareza": "comun",
+     "nombre": "BANNER PUEBLO DE ADOBE",
+     "icono": "iconos/banner_pueblo_adobe.png",
+     "arte": "banners/banner_pueblo_adobe.png"
+    }
+   ]
+  },
+  {
+   "nivel": 13,
+   "xpParaEsteNivel": 410,
+   "xpAcumulado": 4260,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "emblema_escudo",
+     "tipo": "emblema",
+     "rareza": "comun",
+     "nombre": "EMBLEMA ESCUDO",
+     "icono": "iconos/emblema_escudo.png",
+     "arte": "emblemas/emblema_escudo.png"
+    }
+   ]
+  },
+  {
+   "nivel": 14,
+   "xpParaEsteNivel": 420,
+   "xpAcumulado": 4680,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 15,
+   "xpParaEsteNivel": 430,
+   "xpAcumulado": 5110,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "titulo_sargento",
+     "tipo": "titulo",
+     "rareza": "comun",
+     "nombre": "TÍTULO «SARGENTO DE DUNA»",
+     "icono": "iconos/titulo_sargento.png",
+     "texto": "SARGENTO DE DUNA"
+    }
+   ]
+  },
+  {
+   "nivel": 16,
+   "xpParaEsteNivel": 440,
+   "xpAcumulado": 5550,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 17,
+   "xpParaEsteNivel": 450,
+   "xpAcumulado": 6000,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_terminal",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA TERMINAL",
+     "icono": "iconos/emblema_terminal.png",
+     "arte": "emblemas/emblema_terminal.png"
+    }
+   ]
+  },
+  {
+   "nivel": 18,
+   "xpParaEsteNivel": 460,
+   "xpAcumulado": 6460,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 19,
+   "xpParaEsteNivel": 470,
+   "xpAcumulado": 6930,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_50",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "50 RP",
+     "icono": "iconos/rp_50.png",
+     "cantidad": 50
+    }
+   ]
+  },
+  {
+   "nivel": 20,
+   "xpParaEsteNivel": 480,
+   "xpAcumulado": 7410,
+   "hito": true,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_camion_artillado",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA CAMIÓN ARTILLADO",
+     "icono": "iconos/vehiculo_camion_artillado.png",
+     "vehiculoId": "camion_artillado"
+    }
+   ]
+  },
+  {
+   "nivel": 21,
+   "xpParaEsteNivel": 490,
+   "xpAcumulado": 7900,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 22,
+   "xpParaEsteNivel": 500,
+   "xpAcumulado": 8400,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "trazadora_eco_verde",
+     "tipo": "trazadora",
+     "rareza": "rara",
+     "nombre": "TRAZADORA ECO",
+     "icono": "iconos/trazadora_eco_verde.png",
+     "color": "#B8E27A"
+    }
+   ]
+  },
+  {
+   "nivel": 23,
+   "xpParaEsteNivel": 510,
+   "xpAcumulado": 8910,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_helicoptero",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA HELICÓPTERO",
+     "icono": "iconos/emblema_helicoptero.png",
+     "arte": "emblemas/emblema_helicoptero.png"
+    }
+   ]
+  },
+  {
+   "nivel": 24,
+   "xpParaEsteNivel": 520,
+   "xpAcumulado": 9430,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 25,
+   "xpParaEsteNivel": 530,
+   "xpAcumulado": 9960,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "camo_salar",
+     "tipo": "camo",
+     "rareza": "rara",
+     "nombre": "CAMO SALAR",
+     "icono": "iconos/camo_salar.png",
+     "textura": "camos/camo_salar.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    }
+   ]
+  },
+  {
+   "nivel": 26,
+   "xpParaEsteNivel": 540,
+   "xpAcumulado": 10500,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "titulo_teniente",
+     "tipo": "titulo",
+     "rareza": "comun",
+     "nombre": "TÍTULO «TENIENTE»",
+     "icono": "iconos/titulo_teniente.png",
+     "texto": "TENIENTE"
+    }
+   ]
+  },
+  {
+   "nivel": 27,
+   "xpParaEsteNivel": 550,
+   "xpAcumulado": 11050,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 28,
+   "xpParaEsteNivel": 560,
+   "xpAcumulado": 11610,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "banner_ruta_convoy",
+     "tipo": "banner",
+     "rareza": "rara",
+     "nombre": "BANNER RUTA DEL CONVOY",
+     "icono": "iconos/banner_ruta_convoy.png",
+     "arte": "banners/banner_ruta_convoy.png"
+    }
+   ]
+  },
+  {
+   "nivel": 29,
+   "xpParaEsteNivel": 570,
+   "xpAcumulado": 12180,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 30,
+   "xpParaEsteNivel": 580,
+   "xpAcumulado": 12760,
+   "hito": true,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_bmp_2",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA BMP-2",
+     "icono": "iconos/vehiculo_bmp_2.png",
+     "vehiculoId": "bmp_2"
+    }
+   ]
+  },
+  {
+   "nivel": 31,
+   "xpParaEsteNivel": 590,
+   "xpAcumulado": 13350,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 32,
+   "xpParaEsteNivel": 600,
+   "xpAcumulado": 13950,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 33,
+   "xpParaEsteNivel": 610,
+   "xpAcumulado": 14560,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_avion",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA CAZA",
+     "icono": "iconos/emblema_avion.png",
+     "arte": "emblemas/emblema_avion.png"
+    }
+   ]
+  },
+  {
+   "nivel": 34,
+   "xpParaEsteNivel": 620,
+   "xpAcumulado": 15180,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 35,
+   "xpParaEsteNivel": 630,
+   "xpAcumulado": 15810,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "titulo_capitan",
+     "tipo": "titulo",
+     "rareza": "rara",
+     "nombre": "TÍTULO «CAPITÁN DEL CAÑÓN»",
+     "icono": "iconos/titulo_capitan.png",
+     "texto": "CAPITÁN DEL CAÑÓN"
+    }
+   ]
+  },
+  {
+   "nivel": 36,
+   "xpParaEsteNivel": 640,
+   "xpAcumulado": 16450,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 37,
+   "xpParaEsteNivel": 650,
+   "xpAcumulado": 17100,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_diana",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA DIANA",
+     "icono": "iconos/emblema_diana.png",
+     "arte": "emblemas/emblema_diana.png"
+    }
+   ]
+  },
+  {
+   "nivel": 38,
+   "xpParaEsteNivel": 660,
+   "xpAcumulado": 17760,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 39,
+   "xpParaEsteNivel": 670,
+   "xpAcumulado": 18430,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_75",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "75 RP",
+     "icono": "iconos/rp_75.png",
+     "cantidad": 75
+    }
+   ]
+  },
+  {
+   "nivel": 40,
+   "xpParaEsteNivel": 680,
+   "xpAcumulado": 19110,
+   "hito": true,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_blindado",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA BLINDADO DE TRANSPORTE",
+     "icono": "iconos/vehiculo_blindado.png",
+     "vehiculoId": "blindado"
+    }
+   ]
+  },
+  {
+   "nivel": 41,
+   "xpParaEsteNivel": 690,
+   "xpAcumulado": 19800,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 42,
+   "xpParaEsteNivel": 700,
+   "xpAcumulado": 20500,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "banner_noche_canon",
+     "tipo": "banner",
+     "rareza": "rara",
+     "nombre": "BANNER NOCHE EN EL CAÑÓN",
+     "icono": "iconos/banner_noche_canon.png",
+     "arte": "banners/banner_noche_canon.png"
+    }
+   ]
+  },
+  {
+   "nivel": 43,
+   "xpParaEsteNivel": 710,
+   "xpAcumulado": 21210,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 44,
+   "xpParaEsteNivel": 720,
+   "xpAcumulado": 21930,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 45,
+   "xpParaEsteNivel": 730,
+   "xpAcumulado": 22660,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "camo_noche_oliva",
+     "tipo": "camo",
+     "rareza": "epica",
+     "nombre": "CAMO NOCHE OLIVA",
+     "icono": "iconos/camo_noche_oliva.png",
+     "textura": "camos/camo_noche_oliva.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    }
+   ]
+  },
+  {
+   "nivel": 46,
+   "xpParaEsteNivel": 740,
+   "xpAcumulado": 23400,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 47,
+   "xpParaEsteNivel": 750,
+   "xpAcumulado": 24150,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "emblema_corona",
+     "tipo": "emblema",
+     "rareza": "epica",
+     "nombre": "EMBLEMA CORONA",
+     "icono": "iconos/emblema_corona.png",
+     "arte": "emblemas/emblema_corona.png"
+    }
+   ]
+  },
+  {
+   "nivel": 48,
+   "xpParaEsteNivel": 760,
+   "xpAcumulado": 24910,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 49,
+   "xpParaEsteNivel": 770,
+   "xpAcumulado": 25680,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 50,
+   "xpParaEsteNivel": 780,
+   "xpAcumulado": 26460,
+   "hito": true,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "vehiculo_tanque_pesado",
+     "tipo": "vehiculo",
+     "rareza": "epica",
+     "nombre": "LICENCIA TANQUE PESADO",
+     "icono": "iconos/vehiculo_tanque_pesado.png",
+     "vehiculoId": "tanque_pesado"
+    },
+    {
+     "id": "rp_500",
+     "tipo": "rp",
+     "rareza": "epica",
+     "nombre": "500 RP",
+     "icono": "iconos/rp_500.png",
+     "cantidad": 500
+    }
+   ]
+  },
+  {
+   "nivel": 51,
+   "xpParaEsteNivel": 790,
+   "xpAcumulado": 27250,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 52,
+   "xpParaEsteNivel": 800,
+   "xpAcumulado": 28050,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "titulo_coronel",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «CORONEL DE ARENA»",
+     "icono": "iconos/titulo_coronel.png",
+     "texto": "CORONEL DE ARENA"
+    }
+   ]
+  },
+  {
+   "nivel": 53,
+   "xpParaEsteNivel": 810,
+   "xpAcumulado": 28860,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 54,
+   "xpParaEsteNivel": 820,
+   "xpAcumulado": 29680,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 55,
+   "xpParaEsteNivel": 830,
+   "xpAcumulado": 30510,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "trazadora_niebla",
+     "tipo": "trazadora",
+     "rareza": "epica",
+     "nombre": "TRAZADORA NIEBLA",
+     "icono": "iconos/trazadora_niebla.png",
+     "color": "#FF9E96"
+    }
+   ]
+  },
+  {
+   "nivel": 56,
+   "xpParaEsteNivel": 840,
+   "xpAcumulado": 31350,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 57,
+   "xpParaEsteNivel": 850,
+   "xpAcumulado": 32200,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "emblema_alas",
+     "tipo": "emblema",
+     "rareza": "epica",
+     "nombre": "EMBLEMA ALAS",
+     "icono": "iconos/emblema_alas.png",
+     "arte": "emblemas/emblema_alas.png"
+    }
+   ]
+  },
+  {
+   "nivel": 58,
+   "xpParaEsteNivel": 860,
+   "xpAcumulado": 33060,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 59,
+   "xpParaEsteNivel": 870,
+   "xpAcumulado": 33930,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "nivel": 60,
+   "xpParaEsteNivel": 880,
+   "xpAcumulado": 34810,
+   "hito": true,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_uh_60",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA UH-60 BLACK HAWK",
+     "icono": "iconos/vehiculo_uh_60.png",
+     "vehiculoId": "uh_60"
+    }
+   ]
+  },
+  {
+   "nivel": 61,
+   "xpParaEsteNivel": 890,
+   "xpAcumulado": 35700,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 62,
+   "xpParaEsteNivel": 900,
+   "xpAcumulado": 36600,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "banner_tormenta_polvo",
+     "tipo": "banner",
+     "rareza": "epica",
+     "nombre": "BANNER TORMENTA DE POLVO",
+     "icono": "iconos/banner_tormenta_polvo.png",
+     "arte": "banners/banner_tormenta_polvo.png"
+    }
+   ]
+  },
+  {
+   "nivel": 63,
+   "xpParaEsteNivel": 910,
+   "xpAcumulado": 37510,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 64,
+   "xpParaEsteNivel": 920,
+   "xpAcumulado": 38430,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 65,
+   "xpParaEsteNivel": 930,
+   "xpAcumulado": 39360,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "titulo_comandante",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «COMANDANTE»",
+     "icono": "iconos/titulo_comandante.png",
+     "texto": "COMANDANTE"
+    }
+   ]
+  },
+  {
+   "nivel": 66,
+   "xpParaEsteNivel": 940,
+   "xpAcumulado": 40300,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 67,
+   "xpParaEsteNivel": 950,
+   "xpAcumulado": 41250,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 68,
+   "xpParaEsteNivel": 960,
+   "xpAcumulado": 42210,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 69,
+   "xpParaEsteNivel": 970,
+   "xpAcumulado": 43180,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 70,
+   "xpParaEsteNivel": 980,
+   "xpAcumulado": 44160,
+   "hito": true,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "vehiculo_m1a2",
+     "tipo": "vehiculo",
+     "rareza": "epica",
+     "nombre": "LICENCIA M1A2 ABRAMS",
+     "icono": "iconos/vehiculo_m1a2.png",
+     "vehiculoId": "m1a2"
+    }
+   ]
+  },
+  {
+   "nivel": 71,
+   "xpParaEsteNivel": 990,
+   "xpAcumulado": 45150,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 72,
+   "xpParaEsteNivel": 1000,
+   "xpAcumulado": 46150,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "camo_brasa",
+     "tipo": "camo",
+     "rareza": "epica",
+     "nombre": "CAMO BRASA",
+     "icono": "iconos/camo_brasa.png",
+     "textura": "camos/camo_brasa.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    }
+   ]
+  },
+  {
+   "nivel": 73,
+   "xpParaEsteNivel": 1010,
+   "xpAcumulado": 47160,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 74,
+   "xpParaEsteNivel": 1020,
+   "xpAcumulado": 48180,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 75,
+   "xpParaEsteNivel": 1030,
+   "xpAcumulado": 49210,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "titulo_general_b",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «GENERAL DE BRIGADA»",
+     "icono": "iconos/titulo_general_b.png",
+     "texto": "GENERAL DE BRIGADA"
+    }
+   ]
+  },
+  {
+   "nivel": 76,
+   "xpParaEsteNivel": 1040,
+   "xpAcumulado": 50250,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 77,
+   "xpParaEsteNivel": 1050,
+   "xpAcumulado": 51300,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 78,
+   "xpParaEsteNivel": 1060,
+   "xpAcumulado": 52360,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 79,
+   "xpParaEsteNivel": 1070,
+   "xpAcumulado": 53430,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_125",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "125 RP",
+     "icono": "iconos/rp_125.png",
+     "cantidad": 125
+    }
+   ]
+  },
+  {
+   "nivel": 80,
+   "xpParaEsteNivel": 1080,
+   "xpAcumulado": 54510,
+   "hito": true,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "vehiculo_a_10",
+     "tipo": "vehiculo",
+     "rareza": "epica",
+     "nombre": "LICENCIA A-10 THUNDERBOLT II",
+     "icono": "iconos/vehiculo_a_10.png",
+     "vehiculoId": "a_10"
+    }
+   ]
+  },
+  {
+   "nivel": 81,
+   "xpParaEsteNivel": 1090,
+   "xpAcumulado": 55600,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 82,
+   "xpParaEsteNivel": 1100,
+   "xpAcumulado": 56700,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "banner_brasa",
+     "tipo": "banner",
+     "rareza": "epica",
+     "nombre": "BANNER BRASA",
+     "icono": "iconos/banner_brasa.png",
+     "arte": "banners/banner_brasa.png"
+    }
+   ]
+  },
+  {
+   "nivel": 83,
+   "xpParaEsteNivel": 1110,
+   "xpAcumulado": 57810,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 84,
+   "xpParaEsteNivel": 1120,
+   "xpAcumulado": 58930,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 85,
+   "xpParaEsteNivel": 1130,
+   "xpAcumulado": 60060,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "titulo_general_e",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «GENERAL DE EJÉRCITO»",
+     "icono": "iconos/titulo_general_e.png",
+     "texto": "GENERAL DE EJÉRCITO"
+    }
+   ]
+  },
+  {
+   "nivel": 86,
+   "xpParaEsteNivel": 1140,
+   "xpAcumulado": 61200,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 87,
+   "xpParaEsteNivel": 1150,
+   "xpAcumulado": 62350,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 88,
+   "xpParaEsteNivel": 1160,
+   "xpAcumulado": 63510,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 89,
+   "xpParaEsteNivel": 1170,
+   "xpAcumulado": 64680,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 90,
+   "xpParaEsteNivel": 1180,
+   "xpAcumulado": 65860,
+   "hito": true,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "vehiculo_maus",
+     "tipo": "vehiculo",
+     "rareza": "epica",
+     "nombre": "LICENCIA MAUS",
+     "icono": "iconos/vehiculo_maus.png",
+     "vehiculoId": "maus"
+    }
+   ]
+  },
+  {
+   "nivel": 91,
+   "xpParaEsteNivel": 1190,
+   "xpAcumulado": 67050,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 92,
+   "xpParaEsteNivel": 1200,
+   "xpAcumulado": 68250,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 93,
+   "xpParaEsteNivel": 1210,
+   "xpAcumulado": 69460,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 94,
+   "xpParaEsteNivel": 1220,
+   "xpAcumulado": 70680,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 95,
+   "xpParaEsteNivel": 1230,
+   "xpAcumulado": 71910,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "titulo_mariscal",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «MARISCAL»",
+     "icono": "iconos/titulo_mariscal.png",
+     "texto": "MARISCAL"
+    }
+   ]
+  },
+  {
+   "nivel": 96,
+   "xpParaEsteNivel": 1240,
+   "xpAcumulado": 73150,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 97,
+   "xpParaEsteNivel": 1250,
+   "xpAcumulado": 74400,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 98,
+   "xpParaEsteNivel": 1260,
+   "xpAcumulado": 75660,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 99,
+   "xpParaEsteNivel": 1270,
+   "xpAcumulado": 76930,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "nivel": 100,
+   "xpParaEsteNivel": 1280,
+   "xpAcumulado": 78210,
+   "hito": true,
+   "rareza": "legendaria",
+   "recompensas": [
+    {
+     "id": "camo_oro_duna",
+     "tipo": "camo",
+     "rareza": "legendaria",
+     "nombre": "CAMO ORO DE LA DUNA",
+     "icono": "iconos/camo_oro_duna.png",
+     "textura": "camos/camo_oro_duna.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    },
+    {
+     "id": "banner_gran_eco",
+     "tipo": "banner",
+     "rareza": "legendaria",
+     "nombre": "BANNER GRAN ECO",
+     "icono": "iconos/banner_gran_eco.png",
+     "arte": "banners/banner_gran_eco.png"
+    },
+    {
+     "id": "titulo_leyenda",
+     "tipo": "titulo",
+     "rareza": "legendaria",
+     "nombre": "TÍTULO «LEYENDA DEL ECO»",
+     "icono": "iconos/titulo_leyenda.png",
+     "texto": "LEYENDA DEL ECO"
+    },
+    {
+     "id": "rp_1000",
+     "tipo": "rp",
+     "rareza": "legendaria",
+     "nombre": "1000 RP",
+     "icono": "iconos/rp_1000.png",
+     "cantidad": 1000
+    }
+   ]
+  }
+ ]
+}

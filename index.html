@@ -34,6 +34,8 @@
   <div id="tarjetas"></div>
   <button id="btn-invest" class="boton chico secundario">INVESTIGACIÓN · <span data-rp>0</span> RP</button>
   <button id="btn-codigos" class="boton chico secundario">CANJEAR CÓDIGO</button>
+  <button id="btn-pase" class="boton chico">PASE · <span id="pase-menu-tier">TIER 0</span><i data-pend></i></button>
+  <button id="perfil-menu" class="perfil" aria-label="Perfil"><span class="p-emb"><span class="sin">★</span></span><span class="p-txt"><b class="p-tit">SIN TÍTULO</b><small class="p-niv">NIVEL 1</small></span></button>
   <button id="btn-sonido" class="boton chico secundario" data-sonido-alternar><span data-sonido-estado>SONIDO: SÍ</span></button>
   <p class="ayuda solo-pc">WASD MOVERSE · MOUSE APUNTAR · CLICK DISPARAR · R RECARGAR · SHIFT CORRER · ESPACIO SALTAR · E USAR · ESC PAUSA</p>
   <p class="ayuda solo-tactil">JOYSTICK A LA IZQUIERDA · ARRASTRÁ A LA DERECHA PARA APUNTAR · BOTÓN PARA DISPARAR</p>
@@ -81,6 +83,21 @@
   <p id="cod-msg" class="sub" role="status" aria-live="polite"></p>
   <div class="fila">
     <button id="cod-volver" class="boton secundario">VOLVER</button>
+  </div>
+</section>
+
+<section id="pase" class="capa panel">
+  <div class="pase-cab">
+    <div class="pase-temp"><small>TEMPORADA 1</small><h2>SIROCO</h2><span class="gratis">100% GRATIS</span></div>
+    <div class="pase-prog"><div class="pase-tierbox"><small>TIER</small><b id="pase-tier">0</b></div>
+      <div class="pase-xpbox"><span id="pase-xp">0 / 220 XP</span><div class="pase-barra"><div id="pase-barra"></div></div><small id="pase-total"></small><small id="pase-nivel"></small></div></div>
+    <nav id="pase-tabs"><button data-tab="pase" class="activa">PASE</button><button data-tab="niveles">NIVELES</button><button data-tab="desafios">DESAFÍOS</button><button data-tab="equipo">EQUIPO</button></nav>
+  </div>
+  <div id="pase-cuerpo"></div>
+  <div class="pase-pie">
+    <button id="pase-volver" class="boton secundario">VOLVER</button>
+    <span class="pase-lema">TODO GRATIS · SIN PREMIUM · SIN COMPRAS</span>
+    <button id="pase-reclamar-todo" class="boton">RECLAMAR TODO (0)</button>
   </div>
 </section>
 
@@ -132,6 +149,7 @@
   <p id="fin-puntos"></p>
   <p id="fin-stats"></p>
   <p id="fin-rp"></p>
+  <p id="fin-xp"></p>
   <button id="btn-revancha" class="boton">JUGAR DE NUEVO</button>
   <button id="btn-menu" class="boton secundario">MENÚ</button>
 </section>

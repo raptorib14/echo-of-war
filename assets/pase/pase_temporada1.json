@@ -1,0 +1,1374 @@
+{
+ "version": 1,
+ "gratis": true,
+ "premium": false,
+ "dineroReal": false,
+ "temporada": {
+  "id": "temporada_1",
+  "nombre": "TEMPORADA 1 · SIROCO",
+  "lema": "El viento que no avisa.",
+  "inicio": "2026-12-21",
+  "fin": "2027-03-01",
+  "semanas": 10
+ },
+ "tiers_total": 50,
+ "xpTotalParaTier50": 25700,
+ "xp": {
+  "regla": "1 XP por cada RP ganado en partida (G.investigacion.ganar) + XP de desafíos. Sandbox no da XP (igual que RP).",
+  "formulaTier": "xp(k) = round((220 + 12*(k-1)) / 5) * 5   // k = 1..50",
+  "fuentes": [
+   {
+    "evento": "baja",
+    "xp": 10
+   },
+   {
+    "evento": "cabeza",
+    "xp": 5
+   },
+   {
+    "evento": "asistencia",
+    "xp": 5
+   },
+   {
+    "evento": "vehiculo",
+    "xp": 40
+   },
+   {
+    "evento": "terminal",
+    "xp": 25
+   },
+   {
+    "evento": "victoria",
+    "xp": 150
+   },
+   {
+    "evento": "partida",
+    "xp": 30
+   },
+   {
+    "evento": "baja_zombi",
+    "xp": 4
+   },
+   {
+    "evento": "cabeza_zombi",
+    "xp": 3
+   },
+   {
+    "evento": "oleada",
+    "xp": 40
+   }
+  ]
+ },
+ "sobrante": {
+  "desde": 51,
+  "cadaXp": 1000,
+  "recompensa": {
+   "id": "rp_sobrante",
+   "tipo": "rp",
+   "rareza": "comun",
+   "nombre": "200 RP",
+   "icono": "iconos/rp_150.png",
+   "cantidad": 200
+  },
+  "maxVeces": 20,
+  "nota": "Pasado el tier 50, cada 1000 XP da 200 RP (hasta 20 veces por temporada)."
+ },
+ "rarezas": {
+  "comun": {
+   "nombre": "COMÚN",
+   "color": "#ABA77E",
+   "pips": 1
+  },
+  "rara": {
+   "nombre": "RARA",
+   "color": "#4F9A94",
+   "pips": 2
+  },
+  "epica": {
+   "nombre": "ÉPICA",
+   "color": "#C06143",
+   "pips": 3
+  },
+  "legendaria": {
+   "nombre": "LEGENDARIA",
+   "color": "#E2B13C",
+   "pips": 4
+  }
+ },
+ "camoReglas": {
+  "proyeccion": "cúbica (box) en coordenadas de MUNDO, filtro nearest (look plano low-poly)",
+  "escalaMetrosPorTile": {
+   "vehiculos": 3.0,
+   "soldado": 1.0,
+   "carabina": 0.4
+  },
+  "sombreado": "color = camo.rgb * clamp(luma(colorDeVértice)/0.64, 0.62, 1.28)  // conserva el sombreado horneado",
+  "vehiculos": {
+   "sinCamoSiLumaMenorA": 0.3,
+   "sinCamoSiElMaterialContiene": [
+    "oruga",
+    "rueda",
+    "negro",
+    "intake",
+    "canopy",
+    "azul",
+    "faro",
+    "vidrio",
+    "antena",
+    "metal",
+    "hub",
+    "lente",
+    "cristal",
+    "ventana",
+    "cubo",
+    "eslabon",
+    "llanta",
+    "luz",
+    "rotor",
+    "escape",
+    "aro",
+    "tobera",
+    "gancho",
+    "mira",
+    "rejilla",
+    "tensora",
+    "remache"
+   ],
+   "sinCamoSiEsAzulado": "vidrios"
+  },
+  "soldado": {
+   "camoEnPartes": [
+    "camisa",
+    "pantalon",
+    "casco",
+    "chaleco",
+    "mochila"
+   ],
+   "sinCamo": [
+    "piel",
+    "lente",
+    "bota",
+    "suela",
+    "correa",
+    "rodillera"
+   ],
+   "nota": "los materiales del GLB se llaman soldado_<skin>_<parte>[_sombra|_top|_l1|_l3|_t2]"
+  },
+  "respaldoSinShader": {
+   "descripcion": "en calidad baja: teñir con tonos[0] (zonas claras) y tonos[1] (zonas medias) del camo, sin textura"
+  }
+ },
+ "desafios": {
+  "diarios": {
+   "sorteo": "3 por día, 1 fácil + 1 medio + 1 difícil, semilla = fecha local",
+   "pool": [
+    {
+     "id": "d_partida",
+     "nombre": "CALENTAMIENTO",
+     "texto": "Jugá 1 partida de cualquier modo (menos Sandbox).",
+     "evento": "partida",
+     "meta": 1,
+     "xp": 100,
+     "modo": "cualquiera"
+    },
+    {
+     "id": "d_bajas10",
+     "nombre": "GATILLO FÁCIL",
+     "texto": "Conseguí 10 bajas.",
+     "evento": "baja",
+     "meta": 10,
+     "xp": 150,
+     "modo": "tdm/convoy/25v25"
+    },
+    {
+     "id": "d_cabezas3",
+     "nombre": "OJO DE HALCÓN",
+     "texto": "Conseguí 3 bajas con tiro a la cabeza.",
+     "evento": "cabeza",
+     "meta": 3,
+     "xp": 150,
+     "modo": "cualquiera"
+    },
+    {
+     "id": "d_asist5",
+     "nombre": "COMPAÑERO",
+     "texto": "Conseguí 5 asistencias.",
+     "evento": "asistencia",
+     "meta": 5,
+     "xp": 150,
+     "modo": "tdm/convoy/25v25"
+    },
+    {
+     "id": "d_chatarra",
+     "nombre": "CAZADOR DE CHATARRA",
+     "texto": "Destruí 1 vehículo enemigo.",
+     "evento": "vehiculo",
+     "meta": 1,
+     "xp": 200,
+     "modo": "tdm/convoy/25v25"
+    },
+    {
+     "id": "d_hack2",
+     "nombre": "HACKEADOR",
+     "texto": "Hackeá 2 terminales en Convoy Hack.",
+     "evento": "terminal",
+     "meta": 2,
+     "xp": 200,
+     "modo": "convoy"
+    },
+    {
+     "id": "d_oleadas3",
+     "nombre": "AGUANTÁ",
+     "texto": "Superá 3 oleadas en Zombies.",
+     "evento": "oleada",
+     "meta": 3,
+     "xp": 200,
+     "modo": "zombies"
+    },
+    {
+     "id": "d_victoria",
+     "nombre": "GANADOR",
+     "texto": "Ganá 1 partida.",
+     "evento": "victoria",
+     "meta": 1,
+     "xp": 250,
+     "modo": "tdm/convoy/25v25"
+    },
+    {
+     "id": "d_zombis25",
+     "nombre": "LIMPIEZA",
+     "texto": "Eliminá 25 zombis.",
+     "evento": "baja_zombi",
+     "meta": 25,
+     "xp": 150,
+     "modo": "zombies"
+    },
+    {
+     "id": "d_25v25",
+     "nombre": "GRAN ESCALA",
+     "texto": "Jugá 1 partida de 25 vs 25.",
+     "evento": "partida_25v25",
+     "meta": 1,
+     "xp": 150,
+     "modo": "25v25"
+    }
+   ]
+  },
+  "semanales": {
+   "sorteo": "3 por semana (lunes 00:00 local), semilla = semana ISO",
+   "pool": [
+    {
+     "id": "s_bajas100",
+     "nombre": "SEMANA DE FUEGO",
+     "texto": "Conseguí 100 bajas.",
+     "evento": "baja",
+     "meta": 100,
+     "xp": 600
+    },
+    {
+     "id": "s_gana3",
+     "nombre": "GANÁ TRES",
+     "texto": "Ganá 3 partidas.",
+     "evento": "victoria",
+     "meta": 3,
+     "xp": 500
+    },
+    {
+     "id": "s_hack6",
+     "nombre": "MAESTRO DEL CONVOY",
+     "texto": "Hackeá 6 terminales.",
+     "evento": "terminal",
+     "meta": 6,
+     "xp": 500
+    },
+    {
+     "id": "s_oleada8",
+     "nombre": "ÚLTIMA OLEADA",
+     "texto": "Llegá a la oleada 8 en una partida de Zombies.",
+     "evento": "oleada_max",
+     "meta": 8,
+     "xp": 600
+    },
+    {
+     "id": "s_chatarra8",
+     "nombre": "CHATARRERO",
+     "texto": "Destruí 8 vehículos enemigos.",
+     "evento": "vehiculo",
+     "meta": 8,
+     "xp": 600
+    },
+    {
+     "id": "s_todosmodos",
+     "nombre": "TODOTERRENO",
+     "texto": "Jugá 1 partida de cada modo: TDM, Convoy, Zombies y 25 vs 25.",
+     "evento": "modos_distintos",
+     "meta": 4,
+     "xp": 500
+    },
+    {
+     "id": "s_cabezas25",
+     "nombre": "CACERÍA",
+     "texto": "Conseguí 25 bajas con tiro a la cabeza.",
+     "evento": "cabeza",
+     "meta": 25,
+     "xp": 500
+    },
+    {
+     "id": "s_asist30",
+     "nombre": "BRIGADA",
+     "texto": "Conseguí 30 asistencias.",
+     "evento": "asistencia",
+     "meta": 30,
+     "xp": 400
+    }
+   ]
+  },
+  "temporada": {
+   "sorteo": "todos disponibles toda la temporada",
+   "lista": [
+    {
+     "id": "t_primer_hack",
+     "nombre": "PRIMER HACKEO",
+     "texto": "Hackeá tu primera terminal.",
+     "evento": "terminal",
+     "meta": 1,
+     "xp": 300
+    },
+    {
+     "id": "t_cinco_modos",
+     "nombre": "LOS CINCO MODOS",
+     "texto": "Jugá al menos una partida en TDM, Convoy, Zombies, 25 vs 25 y Sandbox.",
+     "evento": "modos_distintos_5",
+     "meta": 5,
+     "xp": 400
+    },
+    {
+     "id": "t_rompeblind",
+     "nombre": "ROMPEBLINDADOS",
+     "texto": "Destruí 25 vehículos enemigos (en toda la temporada).",
+     "evento": "vehiculo",
+     "meta": 25,
+     "xp": 800
+    },
+    {
+     "id": "t_cabeza_fria",
+     "nombre": "CABEZA FRÍA",
+     "texto": "Conseguí 100 bajas con tiro a la cabeza.",
+     "evento": "cabeza",
+     "meta": 100,
+     "xp": 800
+    },
+    {
+     "id": "t_racha3",
+     "nombre": "RACHA DE TRES",
+     "texto": "Ganá 3 partidas seguidas.",
+     "evento": "victorias_seguidas",
+     "meta": 3,
+     "xp": 600
+    },
+    {
+     "id": "t_mil_bajas",
+     "nombre": "MIL BAJAS",
+     "texto": "Llegá a 1000 bajas en la temporada.",
+     "evento": "baja",
+     "meta": 1000,
+     "xp": 1200
+    },
+    {
+     "id": "t_oleada15",
+     "nombre": "SOBREVIVIENTE",
+     "texto": "Llegá a la oleada 15 en Zombies.",
+     "evento": "oleada_max",
+     "meta": 15,
+     "xp": 800
+    },
+    {
+     "id": "t_convoy5",
+     "nombre": "ESCOLTA DE HIERRO",
+     "texto": "Ganá 5 partidas de Convoy Hack (convoy entregado).",
+     "evento": "victoria_convoy",
+     "meta": 5,
+     "xp": 700
+    },
+    {
+     "id": "t_en_vehiculo",
+     "nombre": "SOBRE RUEDAS",
+     "texto": "Conseguí 30 bajas desde un vehículo.",
+     "evento": "baja_en_vehiculo",
+     "meta": 30,
+     "xp": 600
+    }
+   ]
+  }
+ },
+ "tiers": [
+  {
+   "tier": 1,
+   "xpParaEsteTier": 220,
+   "xpAcumulado": 220,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_100",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "100 RP",
+     "icono": "iconos/rp_100.png",
+     "cantidad": 100
+    }
+   ]
+  },
+  {
+   "tier": 2,
+   "xpParaEsteTier": 230,
+   "xpAcumulado": 450,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "emblema_chevron",
+     "tipo": "emblema",
+     "rareza": "comun",
+     "nombre": "EMBLEMA CHEVRÓN",
+     "icono": "iconos/emblema_chevron.png",
+     "arte": "emblemas/emblema_chevron.png"
+    }
+   ]
+  },
+  {
+   "tier": 3,
+   "xpParaEsteTier": 245,
+   "xpAcumulado": 695,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "titulo_reclutas",
+     "tipo": "titulo",
+     "rareza": "comun",
+     "nombre": "TÍTULO «RECLUTA DE ARENA»",
+     "icono": "iconos/titulo_reclutas.png",
+     "texto": "RECLUTA DE ARENA"
+    }
+   ]
+  },
+  {
+   "tier": 4,
+   "xpParaEsteTier": 255,
+   "xpAcumulado": 950,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "banner_arena_rasa",
+     "tipo": "banner",
+     "rareza": "comun",
+     "nombre": "BANNER ARENA RASA",
+     "icono": "iconos/banner_arena_rasa.png",
+     "arte": "banners/banner_arena_rasa.png"
+    }
+   ]
+  },
+  {
+   "tier": 5,
+   "xpParaEsteTier": 270,
+   "xpAcumulado": 1220,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "trazadora_ambar",
+     "tipo": "trazadora",
+     "rareza": "rara",
+     "nombre": "TRAZADORA ÁMBAR",
+     "icono": "iconos/trazadora_ambar.png",
+     "color": "#FFB347"
+    }
+   ]
+  },
+  {
+   "tier": 6,
+   "xpParaEsteTier": 280,
+   "xpAcumulado": 1500,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_canvas_truck",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA CAMIÓN DE TROPAS",
+     "icono": "iconos/vehiculo_canvas_truck.png",
+     "vehiculoId": "canvas_truck"
+    }
+   ]
+  },
+  {
+   "tier": 7,
+   "xpParaEsteTier": 290,
+   "xpAcumulado": 1790,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "tier": 8,
+   "xpParaEsteTier": 305,
+   "xpAcumulado": 2095,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "emblema_mira",
+     "tipo": "emblema",
+     "rareza": "comun",
+     "nombre": "EMBLEMA MIRA",
+     "icono": "iconos/emblema_mira.png",
+     "arte": "emblemas/emblema_mira.png"
+    }
+   ]
+  },
+  {
+   "tier": 9,
+   "xpParaEsteTier": 315,
+   "xpAcumulado": 2410,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "titulo_explorador",
+     "tipo": "titulo",
+     "rareza": "comun",
+     "nombre": "TÍTULO «EXPLORADOR DEL CAÑÓN»",
+     "icono": "iconos/titulo_explorador.png",
+     "texto": "EXPLORADOR DEL CAÑÓN"
+    }
+   ]
+  },
+  {
+   "tier": 10,
+   "xpParaEsteTier": 330,
+   "xpAcumulado": 2740,
+   "hito": true,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "camo_duna_partida",
+     "tipo": "camo",
+     "rareza": "epica",
+     "nombre": "CAMO DUNA PARTIDA",
+     "icono": "iconos/camo_duna_partida.png",
+     "textura": "camos/camo_duna_partida.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    },
+    {
+     "id": "rp_300",
+     "tipo": "rp",
+     "rareza": "rara",
+     "nombre": "300 RP",
+     "icono": "iconos/rp_300.png",
+     "cantidad": 300
+    }
+   ]
+  },
+  {
+   "tier": 11,
+   "xpParaEsteTier": 340,
+   "xpAcumulado": 3080,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_150",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "150 RP",
+     "icono": "iconos/rp_150.png",
+     "cantidad": 150
+    }
+   ]
+  },
+  {
+   "tier": 12,
+   "xpParaEsteTier": 350,
+   "xpAcumulado": 3430,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "banner_terminal",
+     "tipo": "banner",
+     "rareza": "rara",
+     "nombre": "BANNER TERMINAL",
+     "icono": "iconos/banner_terminal.png",
+     "arte": "banners/banner_terminal.png"
+    }
+   ]
+  },
+  {
+   "tier": 13,
+   "xpParaEsteTier": 365,
+   "xpAcumulado": 3795,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "emblema_cactus",
+     "tipo": "emblema",
+     "rareza": "comun",
+     "nombre": "EMBLEMA CACTUS",
+     "icono": "iconos/emblema_cactus.png",
+     "arte": "emblemas/emblema_cactus.png"
+    }
+   ]
+  },
+  {
+   "tier": 14,
+   "xpParaEsteTier": 375,
+   "xpAcumulado": 4170,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "titulo_guardia",
+     "tipo": "titulo",
+     "rareza": "comun",
+     "nombre": "TÍTULO «GUARDIA DEL CONVOY»",
+     "icono": "iconos/titulo_guardia.png",
+     "texto": "GUARDIA DEL CONVOY"
+    }
+   ]
+  },
+  {
+   "tier": 15,
+   "xpParaEsteTier": 390,
+   "xpAcumulado": 4560,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_tanque_ligero",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA TANQUE LIGERO",
+     "icono": "iconos/vehiculo_tanque_ligero.png",
+     "vehiculoId": "tanque_ligero"
+    }
+   ]
+  },
+  {
+   "tier": 16,
+   "xpParaEsteTier": 400,
+   "xpAcumulado": 4960,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_200",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "200 RP",
+     "icono": "iconos/rp_200.png",
+     "cantidad": 200
+    }
+   ]
+  },
+  {
+   "tier": 17,
+   "xpParaEsteTier": 410,
+   "xpAcumulado": 5370,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_escorpion",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA ESCORPIÓN",
+     "icono": "iconos/emblema_escorpion.png",
+     "arte": "emblemas/emblema_escorpion.png"
+    }
+   ]
+  },
+  {
+   "tier": 18,
+   "xpParaEsteTier": 425,
+   "xpAcumulado": 5795,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "camo_pixel_arena",
+     "tipo": "camo",
+     "rareza": "rara",
+     "nombre": "CAMO PIXEL DE ARENA",
+     "icono": "iconos/camo_pixel_arena.png",
+     "textura": "camos/camo_pixel_arena.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    }
+   ]
+  },
+  {
+   "tier": 19,
+   "xpParaEsteTier": 435,
+   "xpAcumulado": 6230,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "titulo_hacker",
+     "tipo": "titulo",
+     "rareza": "rara",
+     "nombre": "TÍTULO «HACKER DE TERMINALES»",
+     "icono": "iconos/titulo_hacker.png",
+     "texto": "HACKER DE TERMINALES"
+    }
+   ]
+  },
+  {
+   "tier": 20,
+   "xpParaEsteTier": 450,
+   "xpAcumulado": 6680,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "banner_canon_rojo",
+     "tipo": "banner",
+     "rareza": "rara",
+     "nombre": "BANNER CAÑÓN ROJO",
+     "icono": "iconos/banner_canon_rojo.png",
+     "arte": "banners/banner_canon_rojo.png"
+    }
+   ]
+  },
+  {
+   "tier": 21,
+   "xpParaEsteTier": 460,
+   "xpAcumulado": 7140,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_200",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "200 RP",
+     "icono": "iconos/rp_200.png",
+     "cantidad": 200
+    }
+   ]
+  },
+  {
+   "tier": 22,
+   "xpParaEsteTier": 470,
+   "xpAcumulado": 7610,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "trazadora_oxido",
+     "tipo": "trazadora",
+     "rareza": "rara",
+     "nombre": "TRAZADORA ÓXIDO",
+     "icono": "iconos/trazadora_oxido.png",
+     "color": "#FF7A4D"
+    }
+   ]
+  },
+  {
+   "tier": 23,
+   "xpParaEsteTier": 485,
+   "xpAcumulado": 8095,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "emblema_sol",
+     "tipo": "emblema",
+     "rareza": "comun",
+     "nombre": "EMBLEMA SOL DE ARENA",
+     "icono": "iconos/emblema_sol.png",
+     "arte": "emblemas/emblema_sol.png"
+    }
+   ]
+  },
+  {
+   "tier": 24,
+   "xpParaEsteTier": 495,
+   "xpAcumulado": 8590,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "titulo_cazablind",
+     "tipo": "titulo",
+     "rareza": "rara",
+     "nombre": "TÍTULO «CAZADOR DE BLINDADOS»",
+     "icono": "iconos/titulo_cazablind.png",
+     "texto": "CAZADOR DE BLINDADOS"
+    }
+   ]
+  },
+  {
+   "tier": 25,
+   "xpParaEsteTier": 510,
+   "xpAcumulado": 9100,
+   "hito": true,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "uniforme_tigre_oliva",
+     "tipo": "uniforme",
+     "rareza": "epica",
+     "nombre": "UNIFORME TIGRE DE OLIVA",
+     "icono": "iconos/uniforme_tigre_oliva.png",
+     "textura": "camos/camo_tigre_oliva.png",
+     "aplicaA": [
+      "soldado"
+     ]
+    },
+    {
+     "id": "rp_400",
+     "tipo": "rp",
+     "rareza": "rara",
+     "nombre": "400 RP",
+     "icono": "iconos/rp_400.png",
+     "cantidad": 400
+    }
+   ]
+  },
+  {
+   "tier": 26,
+   "xpParaEsteTier": 520,
+   "xpAcumulado": 9620,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_250",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "250 RP",
+     "icono": "iconos/rp_250.png",
+     "cantidad": 250
+    }
+   ]
+  },
+  {
+   "tier": 27,
+   "xpParaEsteTier": 530,
+   "xpAcumulado": 10150,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "vehiculo_m1151",
+     "tipo": "vehiculo",
+     "rareza": "rara",
+     "nombre": "LICENCIA M1151 HUMVEE",
+     "icono": "iconos/vehiculo_m1151.png",
+     "vehiculoId": "m1151"
+    }
+   ]
+  },
+  {
+   "tier": 28,
+   "xpParaEsteTier": 545,
+   "xpAcumulado": 10695,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_ola_eco",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA OLA DE ECO",
+     "icono": "iconos/emblema_ola_eco.png",
+     "arte": "emblemas/emblema_ola_eco.png"
+    }
+   ]
+  },
+  {
+   "tier": 29,
+   "xpParaEsteTier": 555,
+   "xpAcumulado": 11250,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "camo_oxido",
+     "tipo": "camo",
+     "rareza": "rara",
+     "nombre": "CAMO CHATARRA",
+     "icono": "iconos/camo_oxido.png",
+     "textura": "camos/camo_oxido.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    }
+   ]
+  },
+  {
+   "tier": 30,
+   "xpParaEsteTier": 570,
+   "xpAcumulado": 11820,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "camo_siroco",
+     "tipo": "camo",
+     "rareza": "epica",
+     "nombre": "CAMO SIROCO",
+     "icono": "iconos/camo_siroco.png",
+     "textura": "camos/camo_siroco.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    },
+    {
+     "id": "titulo_hijo_siroco",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «HIJO DEL SIROCO»",
+     "icono": "iconos/titulo_hijo_siroco.png",
+     "texto": "HIJO DEL SIROCO"
+    },
+    {
+     "id": "banner_siroco",
+     "tipo": "banner",
+     "rareza": "epica",
+     "nombre": "BANNER SIROCO",
+     "icono": "iconos/banner_siroco.png",
+     "arte": "banners/banner_siroco.png"
+    }
+   ]
+  },
+  {
+   "tier": 31,
+   "xpParaEsteTier": 580,
+   "xpAcumulado": 12400,
+   "hito": false,
+   "rareza": "comun",
+   "recompensas": [
+    {
+     "id": "rp_250",
+     "tipo": "rp",
+     "rareza": "comun",
+     "nombre": "250 RP",
+     "icono": "iconos/rp_250.png",
+     "cantidad": 250
+    }
+   ]
+  },
+  {
+   "tier": 32,
+   "xpParaEsteTier": 590,
+   "xpAcumulado": 12990,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "banner_fantasma",
+     "tipo": "banner",
+     "rareza": "rara",
+     "nombre": "BANNER EJÉRCITO FANTASMA",
+     "icono": "iconos/banner_fantasma.png",
+     "arte": "banners/banner_fantasma.png"
+    }
+   ]
+  },
+  {
+   "tier": 33,
+   "xpParaEsteTier": 605,
+   "xpAcumulado": 13595,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_calavera",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA CALAVERA",
+     "icono": "iconos/emblema_calavera.png",
+     "arte": "emblemas/emblema_calavera.png"
+    }
+   ]
+  },
+  {
+   "tier": 34,
+   "xpParaEsteTier": 615,
+   "xpAcumulado": 14210,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "titulo_rompeoleadas",
+     "tipo": "titulo",
+     "rareza": "rara",
+     "nombre": "TÍTULO «ROMPEOLEADAS»",
+     "icono": "iconos/titulo_rompeoleadas.png",
+     "texto": "ROMPEOLEADAS"
+    }
+   ]
+  },
+  {
+   "tier": 35,
+   "xpParaEsteTier": 630,
+   "xpAcumulado": 14840,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "vehiculo_helicoptero",
+     "tipo": "vehiculo",
+     "rareza": "epica",
+     "nombre": "LICENCIA HELICÓPTERO DE ATAQUE",
+     "icono": "iconos/vehiculo_helicoptero.png",
+     "vehiculoId": "helicoptero"
+    }
+   ]
+  },
+  {
+   "tier": 36,
+   "xpParaEsteTier": 640,
+   "xpAcumulado": 15480,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "rp_300",
+     "tipo": "rp",
+     "rareza": "rara",
+     "nombre": "300 RP",
+     "icono": "iconos/rp_300.png",
+     "cantidad": 300
+    }
+   ]
+  },
+  {
+   "tier": 37,
+   "xpParaEsteTier": 650,
+   "xpAcumulado": 16130,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "trazadora_oro",
+     "tipo": "trazadora",
+     "rareza": "epica",
+     "nombre": "TRAZADORA ORO",
+     "icono": "iconos/trazadora_oro.png",
+     "color": "#FFD76A"
+    }
+   ]
+  },
+  {
+   "tier": 38,
+   "xpParaEsteTier": 665,
+   "xpAcumulado": 16795,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "emblema_tanque",
+     "tipo": "emblema",
+     "rareza": "rara",
+     "nombre": "EMBLEMA TANQUE",
+     "icono": "iconos/emblema_tanque.png",
+     "arte": "emblemas/emblema_tanque.png"
+    }
+   ]
+  },
+  {
+   "tier": 39,
+   "xpParaEsteTier": 675,
+   "xpAcumulado": 17470,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "titulo_veterano",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «VETERANO DE SIROCO»",
+     "icono": "iconos/titulo_veterano.png",
+     "texto": "VETERANO DE SIROCO"
+    }
+   ]
+  },
+  {
+   "tier": 40,
+   "xpParaEsteTier": 690,
+   "xpAcumulado": 18160,
+   "hito": true,
+   "rareza": "legendaria",
+   "recompensas": [
+    {
+     "id": "camo_espejismo",
+     "tipo": "camo",
+     "rareza": "legendaria",
+     "nombre": "CAMO ESPEJISMO",
+     "icono": "iconos/camo_espejismo.png",
+     "textura": "camos/camo_espejismo.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    },
+    {
+     "id": "banner_espejismo",
+     "tipo": "banner",
+     "rareza": "epica",
+     "nombre": "BANNER ESPEJISMO",
+     "icono": "iconos/banner_espejismo.png",
+     "arte": "banners/banner_espejismo.png"
+    },
+    {
+     "id": "rp_500",
+     "tipo": "rp",
+     "rareza": "epica",
+     "nombre": "500 RP",
+     "icono": "iconos/rp_500.png",
+     "cantidad": 500
+    }
+   ]
+  },
+  {
+   "tier": 41,
+   "xpParaEsteTier": 700,
+   "xpAcumulado": 18860,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "rp_300",
+     "tipo": "rp",
+     "rareza": "rara",
+     "nombre": "300 RP",
+     "icono": "iconos/rp_300.png",
+     "cantidad": 300
+    }
+   ]
+  },
+  {
+   "tier": 42,
+   "xpParaEsteTier": 710,
+   "xpAcumulado": 19570,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "banner_horizonte_roto",
+     "tipo": "banner",
+     "rareza": "epica",
+     "nombre": "BANNER HORIZONTE ROTO",
+     "icono": "iconos/banner_horizonte_roto.png",
+     "arte": "banners/banner_horizonte_roto.png"
+    }
+   ]
+  },
+  {
+   "tier": 43,
+   "xpParaEsteTier": 725,
+   "xpAcumulado": 20295,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "emblema_halcon",
+     "tipo": "emblema",
+     "rareza": "epica",
+     "nombre": "EMBLEMA HALCÓN",
+     "icono": "iconos/emblema_halcon.png",
+     "arte": "emblemas/emblema_halcon.png"
+    }
+   ]
+  },
+  {
+   "tier": 44,
+   "xpParaEsteTier": 735,
+   "xpAcumulado": 21030,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "camo_esquirla",
+     "tipo": "camo",
+     "rareza": "epica",
+     "nombre": "CAMO ESQUIRLA",
+     "icono": "iconos/camo_esquirla.png",
+     "textura": "camos/camo_esquirla.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    }
+   ]
+  },
+  {
+   "tier": 45,
+   "xpParaEsteTier": 750,
+   "xpAcumulado": 21780,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "titulo_senor_arena",
+     "tipo": "titulo",
+     "rareza": "epica",
+     "nombre": "TÍTULO «SEÑOR DE LA ARENA»",
+     "icono": "iconos/titulo_senor_arena.png",
+     "texto": "SEÑOR DE LA ARENA"
+    }
+   ]
+  },
+  {
+   "tier": 46,
+   "xpParaEsteTier": 760,
+   "xpAcumulado": 22540,
+   "hito": false,
+   "rareza": "rara",
+   "recompensas": [
+    {
+     "id": "rp_400",
+     "tipo": "rp",
+     "rareza": "rara",
+     "nombre": "400 RP",
+     "icono": "iconos/rp_400.png",
+     "cantidad": 400
+    }
+   ]
+  },
+  {
+   "tier": 47,
+   "xpParaEsteTier": 770,
+   "xpAcumulado": 23310,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "vehiculo_leopard_2",
+     "tipo": "vehiculo",
+     "rareza": "epica",
+     "nombre": "LICENCIA LEOPARD 2",
+     "icono": "iconos/vehiculo_leopard_2.png",
+     "vehiculoId": "leopard_2"
+    }
+   ]
+  },
+  {
+   "tier": 48,
+   "xpParaEsteTier": 785,
+   "xpAcumulado": 24095,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "emblema_laureles",
+     "tipo": "emblema",
+     "rareza": "epica",
+     "nombre": "EMBLEMA LAURELES",
+     "icono": "iconos/emblema_laureles.png",
+     "arte": "emblemas/emblema_laureles.png"
+    }
+   ]
+  },
+  {
+   "tier": 49,
+   "xpParaEsteTier": 795,
+   "xpAcumulado": 24890,
+   "hito": false,
+   "rareza": "epica",
+   "recompensas": [
+    {
+     "id": "rp_500",
+     "tipo": "rp",
+     "rareza": "epica",
+     "nombre": "500 RP",
+     "icono": "iconos/rp_500.png",
+     "cantidad": 500
+    }
+   ]
+  },
+  {
+   "tier": 50,
+   "xpParaEsteTier": 810,
+   "xpAcumulado": 25700,
+   "hito": true,
+   "rareza": "legendaria",
+   "recompensas": [
+    {
+     "id": "camo_eco_de_guerra",
+     "tipo": "camo",
+     "rareza": "legendaria",
+     "nombre": "CAMO ECO DE GUERRA",
+     "icono": "iconos/camo_eco_de_guerra.png",
+     "textura": "camos/camo_eco_de_guerra.png",
+     "aplicaA": [
+      "vehiculos",
+      "soldado",
+      "carabina"
+     ]
+    },
+    {
+     "id": "emblema_eco_animado",
+     "tipo": "emblema",
+     "rareza": "legendaria",
+     "nombre": "EMBLEMA ECO ANIMADO",
+     "icono": "iconos/emblema_eco_animado.png",
+     "arte": "emblemas/emblema_eco_animado.png"
+    },
+    {
+     "id": "banner_eco_oro",
+     "tipo": "banner",
+     "rareza": "legendaria",
+     "nombre": "BANNER ECO DORADO",
+     "icono": "iconos/banner_eco_oro.png",
+     "arte": "banners/banner_eco_oro.png"
+    },
+    {
+     "id": "titulo_eco_guerra",
+     "tipo": "titulo",
+     "rareza": "legendaria",
+     "nombre": "TÍTULO «ECO DE GUERRA»",
+     "icono": "iconos/titulo_eco_guerra.png",
+     "texto": "ECO DE GUERRA"
+    },
+    {
+     "id": "rp_1000",
+     "tipo": "rp",
+     "rareza": "legendaria",
+     "nombre": "1000 RP",
+     "icono": "iconos/rp_1000.png",
+     "cantidad": 1000
+    }
+   ]
+  }
+ ]
+}

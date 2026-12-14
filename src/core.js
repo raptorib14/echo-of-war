@@ -38,7 +38,7 @@ export function materialVertice({ dobleCara = false } = {}) {
   return matCache.get(k);
 }
 
-function geomConColor(mesh, matriz) {
+function geomConColor(mesh, matriz, marcarCamo = false) {
   let g = mesh.geometry.clone();
   const keep = ['position', 'normal', 'skinIndex', 'skinWeight'];
   for (const n of Object.keys(g.attributes)) if (!keep.includes(n)) g.deleteAttribute(n);
@@ -52,6 +52,10 @@ function geomConColor(mesh, matriz) {
   const n = g.attributes.position.count; const col = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (marcarCamo) { // [Host · pase] qué vértices son uniforme (camisa, pantalón, casco, chaleco, mochila): ahí va el camo
+    const nom = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material)?.name ?? '';
+    g.setAttribute('camo', new THREE.BufferAttribute(new Float32Array(n).fill(/_(camisa|pantalon|casco|chaleco|mochila)(_|$)/.test(nom) ? 1 : 0), 1));
+  }
   return g;
 }
 
@@ -71,9 +75,9 @@ export function geometriaFusionada(nodo) {
 /** Fusiona en el lugar los SkinnedMesh de un personaje (comparten esqueleto) en uno solo. */
 function fusionarPersonaje(raiz) {
   const skinned = []; raiz.traverse((o) => { if (o.isSkinnedMesh) skinned.push(o); });
-  if (skinned.length < 2) { skinned.forEach((s) => { s.geometry = geomConColor(s); s.material = materialVertice(); }); return; }
+  if (skinned.length < 2) { skinned.forEach((s) => { s.geometry = geomConColor(s, undefined, true); s.material = materialVertice(); }); return; }
   const base = skinned[0];
-  const g = mergeGeometries(skinned.map((s) => geomConColor(s)), false);
+  const g = mergeGeometries(skinned.map((s) => geomConColor(s, undefined, true)), false);
   const nuevo = new THREE.SkinnedMesh(g, materialVertice());
   nuevo.name = 'cuerpo_fusionado';
   nuevo.position.copy(base.position); nuevo.quaternion.copy(base.quaternion); nuevo.scale.copy(base.scale);

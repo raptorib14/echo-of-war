@@ -604,7 +604,7 @@ class Vehiculo {
     let hit = G.rayo(origen, dir, { max: k.alcance, ignorar: this });
     if (!hit && dir.y < -1e-3 && origen.y > 0 && origen.y / -dir.y < k.alcance) hit = { punto: dir.clone().multiplyScalar(origen.y / -dir.y).add(origen), actor: null }; // [Host] el obús pega en el piso (no pasa por abajo del mapa)
     const fin = hit ? hit.punto.clone() : dir.clone().multiplyScalar(k.alcance).add(origen);
-    G.efectos?.fogonazo(boca); G.efectos?.trazadora(boca, fin);
+    G.efectos?.fogonazo(boca); G.efectos?.trazadora(boca, fin, c === G.jugador);
     G.emit('disparo', { tirador: c, origen: boca.clone(), destino: fin.clone(), arma: 'CAÑÓN', vehiculo: this });
     if (!hit) return null;
     const info = { atacante: c, arma: 'CAÑÓN', punto: fin.clone(), zona: 'cuerpo' };
@@ -669,7 +669,7 @@ class Vehiculo {
     let hit = G.rayo(boca, dir, { max: k.alcance, ignorar: this });
     if (!hit && dir.y < -1e-3 && boca.y > 0 && boca.y / -dir.y < k.alcance) hit = { punto: dir.clone().multiplyScalar(boca.y / -dir.y).add(boca), actor: null, caja: { material: 'roca' } }; // [Host] tiros hacia abajo (aéreos): pegan en el piso
     const fin = hit ? hit.punto.clone() : dir.clone().multiplyScalar(k.alcance).add(boca);
-    G.efectos?.fogonazo(visual); G.efectos?.trazadora(visual, fin);
+    G.efectos?.fogonazo(visual); G.efectos?.trazadora(visual, fin, c === G.jugador);
     G.emit('disparo', { tirador: c, origen: boca.clone(), destino: fin.clone(), arma, vehiculo: this });
     const info = { atacante: c, arma, punto: fin.clone(), zona: hit?.zona ?? 'cuerpo' };
     let golpeado = null;

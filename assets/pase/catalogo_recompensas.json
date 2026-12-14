@@ -1,0 +1,1104 @@
+{
+ "version": 1,
+ "rarezas": {
+  "comun": {
+   "nombre": "COMÚN",
+   "color": "#ABA77E",
+   "pips": 1
+  },
+  "rara": {
+   "nombre": "RARA",
+   "color": "#4F9A94",
+   "pips": 2
+  },
+  "epica": {
+   "nombre": "ÉPICA",
+   "color": "#C06143",
+   "pips": 3
+  },
+  "legendaria": {
+   "nombre": "LEGENDARIA",
+   "color": "#E2B13C",
+   "pips": 4
+  }
+ },
+ "camos_aplicaA": {
+  "vehiculos": 3.0,
+  "soldado": 1.0,
+  "carabina": 0.4
+ },
+ "recompensas": {
+  "camo_duna_partida": {
+   "id": "camo_duna_partida",
+   "tipo": "camo",
+   "nombre": "CAMO DUNA PARTIDA",
+   "rareza": "epica",
+   "icono": "iconos/camo_duna_partida.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_duna_partida.png",
+   "tonos": [
+    "#DBCBA7",
+    "#B0875B",
+    "#ABA77E",
+    "#626450"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_pixel_arena": {
+   "id": "camo_pixel_arena",
+   "tipo": "camo",
+   "nombre": "CAMO PIXEL DE ARENA",
+   "rareza": "rara",
+   "icono": "iconos/camo_pixel_arena.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_pixel_arena.png",
+   "tonos": [
+    "#DBCBA7",
+    "#C0B792",
+    "#B0875B",
+    "#6C5D54"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_oxido": {
+   "id": "camo_oxido",
+   "tipo": "camo",
+   "nombre": "CAMO CHATARRA",
+   "rareza": "rara",
+   "icono": "iconos/camo_oxido.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_oxido.png",
+   "tonos": [
+    "#B0875B",
+    "#CDA672",
+    "#C06143",
+    "#6C5D54"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_siroco": {
+   "id": "camo_siroco",
+   "tipo": "camo",
+   "nombre": "CAMO SIROCO",
+   "rareza": "epica",
+   "icono": "iconos/camo_siroco.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_siroco.png",
+   "tonos": [
+    "#DBCBA7",
+    "#D5867E",
+    "#CDA672",
+    "#B0875B"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_espejismo": {
+   "id": "camo_espejismo",
+   "tipo": "camo",
+   "nombre": "CAMO ESPEJISMO",
+   "rareza": "legendaria",
+   "icono": "iconos/camo_espejismo.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_espejismo.png",
+   "tonos": [
+    "#DBCBA7",
+    "#D5867E",
+    "#CDA672",
+    "#F3EAD2"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_esquirla": {
+   "id": "camo_esquirla",
+   "tipo": "camo",
+   "nombre": "CAMO ESQUIRLA",
+   "rareza": "epica",
+   "icono": "iconos/camo_esquirla.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_esquirla.png",
+   "tonos": [
+    "#ABA77E",
+    "#C0B792",
+    "#626450",
+    "#B0875B"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_eco_de_guerra": {
+   "id": "camo_eco_de_guerra",
+   "tipo": "camo",
+   "nombre": "CAMO ECO DE GUERRA",
+   "rareza": "legendaria",
+   "icono": "iconos/camo_eco_de_guerra.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_eco_de_guerra.png",
+   "tonos": [
+    "#626450",
+    "#DBCBA7",
+    "#ABA77E",
+    "#E2B13C"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_salar": {
+   "id": "camo_salar",
+   "tipo": "camo",
+   "nombre": "CAMO SALAR",
+   "rareza": "rara",
+   "icono": "iconos/camo_salar.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_salar.png",
+   "tonos": [
+    "#F3EAD2",
+    "#DBCBA7",
+    "#D5867E",
+    "#C0B792"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_noche_oliva": {
+   "id": "camo_noche_oliva",
+   "tipo": "camo",
+   "nombre": "CAMO NOCHE OLIVA",
+   "rareza": "epica",
+   "icono": "iconos/camo_noche_oliva.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_noche_oliva.png",
+   "tonos": [
+    "#3A2A1E",
+    "#626450",
+    "#6C5D54",
+    "#4F4A3F"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_brasa": {
+   "id": "camo_brasa",
+   "tipo": "camo",
+   "nombre": "CAMO BRASA",
+   "rareza": "epica",
+   "icono": "iconos/camo_brasa.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_brasa.png",
+   "tonos": [
+    "#3A2A1E",
+    "#6C5D54",
+    "#C06143",
+    "#B0875B"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "camo_oro_duna": {
+   "id": "camo_oro_duna",
+   "tipo": "camo",
+   "nombre": "CAMO ORO DE LA DUNA",
+   "rareza": "legendaria",
+   "icono": "iconos/camo_oro_duna.png",
+   "aplicaA": [
+    "vehiculos",
+    "soldado",
+    "carabina"
+   ],
+   "textura": "camos/camo_oro_duna.png",
+   "tonos": [
+    "#DBCBA7",
+    "#CDA672",
+    "#E2B13C",
+    "#6C5D54"
+   ],
+   "escalaMetros": {
+    "vehiculos": 3.0,
+    "soldado": 1.0,
+    "carabina": 0.4
+   },
+   "mezcla": 0.92
+  },
+  "uniforme_tigre_oliva": {
+   "id": "uniforme_tigre_oliva",
+   "tipo": "uniforme",
+   "nombre": "UNIFORME TIGRE DE OLIVA",
+   "rareza": "epica",
+   "icono": "iconos/uniforme_tigre_oliva.png",
+   "aplicaA": [
+    "soldado"
+   ],
+   "textura": "camos/camo_tigre_oliva.png",
+   "tonos": [
+    "#C0B792",
+    "#626450",
+    "#B0875B",
+    "#3A2A1E"
+   ],
+   "escalaMetros": {
+    "soldado": 1.0
+   },
+   "mezcla": 0.92,
+   "nota": "Camo tigre en camisa, pantalón, chaleco y casco; botas, piel, lentes y correas quedan como el soldado base."
+  },
+  "emblema_chevron": {
+   "id": "emblema_chevron",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA CHEVRÓN",
+   "rareza": "comun",
+   "icono": "iconos/emblema_chevron.png",
+   "arte": "emblemas/emblema_chevron.png"
+  },
+  "emblema_mira": {
+   "id": "emblema_mira",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA MIRA",
+   "rareza": "comun",
+   "icono": "iconos/emblema_mira.png",
+   "arte": "emblemas/emblema_mira.png"
+  },
+  "emblema_cactus": {
+   "id": "emblema_cactus",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA CACTUS",
+   "rareza": "comun",
+   "icono": "iconos/emblema_cactus.png",
+   "arte": "emblemas/emblema_cactus.png"
+  },
+  "emblema_escorpion": {
+   "id": "emblema_escorpion",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA ESCORPIÓN",
+   "rareza": "rara",
+   "icono": "iconos/emblema_escorpion.png",
+   "arte": "emblemas/emblema_escorpion.png"
+  },
+  "emblema_sol": {
+   "id": "emblema_sol",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA SOL DE ARENA",
+   "rareza": "comun",
+   "icono": "iconos/emblema_sol.png",
+   "arte": "emblemas/emblema_sol.png"
+  },
+  "emblema_ola_eco": {
+   "id": "emblema_ola_eco",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA OLA DE ECO",
+   "rareza": "rara",
+   "icono": "iconos/emblema_ola_eco.png",
+   "arte": "emblemas/emblema_ola_eco.png"
+  },
+  "emblema_calavera": {
+   "id": "emblema_calavera",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA CALAVERA",
+   "rareza": "rara",
+   "icono": "iconos/emblema_calavera.png",
+   "arte": "emblemas/emblema_calavera.png"
+  },
+  "emblema_tanque": {
+   "id": "emblema_tanque",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA TANQUE",
+   "rareza": "rara",
+   "icono": "iconos/emblema_tanque.png",
+   "arte": "emblemas/emblema_tanque.png"
+  },
+  "emblema_halcon": {
+   "id": "emblema_halcon",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA HALCÓN",
+   "rareza": "epica",
+   "icono": "iconos/emblema_halcon.png",
+   "arte": "emblemas/emblema_halcon.png"
+  },
+  "emblema_laureles": {
+   "id": "emblema_laureles",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA LAURELES",
+   "rareza": "epica",
+   "icono": "iconos/emblema_laureles.png",
+   "arte": "emblemas/emblema_laureles.png"
+  },
+  "emblema_eco_animado": {
+   "id": "emblema_eco_animado",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA ECO ANIMADO",
+   "rareza": "legendaria",
+   "icono": "iconos/emblema_eco_animado.png",
+   "arte": "emblemas/emblema_eco_animado.png"
+  },
+  "emblema_estrella": {
+   "id": "emblema_estrella",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA ESTRELLA",
+   "rareza": "comun",
+   "icono": "iconos/emblema_estrella.png",
+   "arte": "emblemas/emblema_estrella.png"
+  },
+  "emblema_rayo": {
+   "id": "emblema_rayo",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA RAYO",
+   "rareza": "comun",
+   "icono": "iconos/emblema_rayo.png",
+   "arte": "emblemas/emblema_rayo.png"
+  },
+  "emblema_escudo": {
+   "id": "emblema_escudo",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA ESCUDO",
+   "rareza": "comun",
+   "icono": "iconos/emblema_escudo.png",
+   "arte": "emblemas/emblema_escudo.png"
+  },
+  "emblema_terminal": {
+   "id": "emblema_terminal",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA TERMINAL",
+   "rareza": "rara",
+   "icono": "iconos/emblema_terminal.png",
+   "arte": "emblemas/emblema_terminal.png"
+  },
+  "emblema_helicoptero": {
+   "id": "emblema_helicoptero",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA HELICÓPTERO",
+   "rareza": "rara",
+   "icono": "iconos/emblema_helicoptero.png",
+   "arte": "emblemas/emblema_helicoptero.png"
+  },
+  "emblema_avion": {
+   "id": "emblema_avion",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA CAZA",
+   "rareza": "rara",
+   "icono": "iconos/emblema_avion.png",
+   "arte": "emblemas/emblema_avion.png"
+  },
+  "emblema_diana": {
+   "id": "emblema_diana",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA DIANA",
+   "rareza": "rara",
+   "icono": "iconos/emblema_diana.png",
+   "arte": "emblemas/emblema_diana.png"
+  },
+  "emblema_corona": {
+   "id": "emblema_corona",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA CORONA",
+   "rareza": "epica",
+   "icono": "iconos/emblema_corona.png",
+   "arte": "emblemas/emblema_corona.png"
+  },
+  "emblema_alas": {
+   "id": "emblema_alas",
+   "tipo": "emblema",
+   "nombre": "EMBLEMA ALAS",
+   "rareza": "epica",
+   "icono": "iconos/emblema_alas.png",
+   "arte": "emblemas/emblema_alas.png"
+  },
+  "banner_arena_rasa": {
+   "id": "banner_arena_rasa",
+   "tipo": "banner",
+   "nombre": "BANNER ARENA RASA",
+   "rareza": "comun",
+   "icono": "iconos/banner_arena_rasa.png",
+   "arte": "banners/banner_arena_rasa.png"
+  },
+  "banner_terminal": {
+   "id": "banner_terminal",
+   "tipo": "banner",
+   "nombre": "BANNER TERMINAL",
+   "rareza": "rara",
+   "icono": "iconos/banner_terminal.png",
+   "arte": "banners/banner_terminal.png"
+  },
+  "banner_canon_rojo": {
+   "id": "banner_canon_rojo",
+   "tipo": "banner",
+   "nombre": "BANNER CAÑÓN ROJO",
+   "rareza": "rara",
+   "icono": "iconos/banner_canon_rojo.png",
+   "arte": "banners/banner_canon_rojo.png"
+  },
+  "banner_siroco": {
+   "id": "banner_siroco",
+   "tipo": "banner",
+   "nombre": "BANNER SIROCO",
+   "rareza": "epica",
+   "icono": "iconos/banner_siroco.png",
+   "arte": "banners/banner_siroco.png"
+  },
+  "banner_fantasma": {
+   "id": "banner_fantasma",
+   "tipo": "banner",
+   "nombre": "BANNER EJÉRCITO FANTASMA",
+   "rareza": "rara",
+   "icono": "iconos/banner_fantasma.png",
+   "arte": "banners/banner_fantasma.png"
+  },
+  "banner_espejismo": {
+   "id": "banner_espejismo",
+   "tipo": "banner",
+   "nombre": "BANNER ESPEJISMO",
+   "rareza": "epica",
+   "icono": "iconos/banner_espejismo.png",
+   "arte": "banners/banner_espejismo.png"
+  },
+  "banner_horizonte_roto": {
+   "id": "banner_horizonte_roto",
+   "tipo": "banner",
+   "nombre": "BANNER HORIZONTE ROTO",
+   "rareza": "epica",
+   "icono": "iconos/banner_horizonte_roto.png",
+   "arte": "banners/banner_horizonte_roto.png"
+  },
+  "banner_eco_oro": {
+   "id": "banner_eco_oro",
+   "tipo": "banner",
+   "nombre": "BANNER ECO DORADO",
+   "rareza": "legendaria",
+   "icono": "iconos/banner_eco_oro.png",
+   "arte": "banners/banner_eco_oro.png"
+  },
+  "banner_pueblo_adobe": {
+   "id": "banner_pueblo_adobe",
+   "tipo": "banner",
+   "nombre": "BANNER PUEBLO DE ADOBE",
+   "rareza": "comun",
+   "icono": "iconos/banner_pueblo_adobe.png",
+   "arte": "banners/banner_pueblo_adobe.png"
+  },
+  "banner_ruta_convoy": {
+   "id": "banner_ruta_convoy",
+   "tipo": "banner",
+   "nombre": "BANNER RUTA DEL CONVOY",
+   "rareza": "rara",
+   "icono": "iconos/banner_ruta_convoy.png",
+   "arte": "banners/banner_ruta_convoy.png"
+  },
+  "banner_noche_canon": {
+   "id": "banner_noche_canon",
+   "tipo": "banner",
+   "nombre": "BANNER NOCHE EN EL CAÑÓN",
+   "rareza": "rara",
+   "icono": "iconos/banner_noche_canon.png",
+   "arte": "banners/banner_noche_canon.png"
+  },
+  "banner_tormenta_polvo": {
+   "id": "banner_tormenta_polvo",
+   "tipo": "banner",
+   "nombre": "BANNER TORMENTA DE POLVO",
+   "rareza": "epica",
+   "icono": "iconos/banner_tormenta_polvo.png",
+   "arte": "banners/banner_tormenta_polvo.png"
+  },
+  "banner_brasa": {
+   "id": "banner_brasa",
+   "tipo": "banner",
+   "nombre": "BANNER BRASA",
+   "rareza": "epica",
+   "icono": "iconos/banner_brasa.png",
+   "arte": "banners/banner_brasa.png"
+  },
+  "banner_gran_eco": {
+   "id": "banner_gran_eco",
+   "tipo": "banner",
+   "nombre": "BANNER GRAN ECO",
+   "rareza": "legendaria",
+   "icono": "iconos/banner_gran_eco.png",
+   "arte": "banners/banner_gran_eco.png"
+  },
+  "trazadora_ambar": {
+   "id": "trazadora_ambar",
+   "tipo": "trazadora",
+   "nombre": "TRAZADORA ÁMBAR",
+   "rareza": "rara",
+   "icono": "iconos/trazadora_ambar.png",
+   "color": "#FFB347",
+   "nota": "Reemplaza cTraz (efectos.js, hoy '#fff1c2'). Solo la trazadora del jugador."
+  },
+  "trazadora_oxido": {
+   "id": "trazadora_oxido",
+   "tipo": "trazadora",
+   "nombre": "TRAZADORA ÓXIDO",
+   "rareza": "rara",
+   "icono": "iconos/trazadora_oxido.png",
+   "color": "#FF7A4D",
+   "nota": "Reemplaza cTraz (efectos.js, hoy '#fff1c2'). Solo la trazadora del jugador."
+  },
+  "trazadora_oro": {
+   "id": "trazadora_oro",
+   "tipo": "trazadora",
+   "nombre": "TRAZADORA ORO",
+   "rareza": "epica",
+   "icono": "iconos/trazadora_oro.png",
+   "color": "#FFD76A",
+   "nota": "Reemplaza cTraz (efectos.js, hoy '#fff1c2'). Solo la trazadora del jugador."
+  },
+  "trazadora_eco_verde": {
+   "id": "trazadora_eco_verde",
+   "tipo": "trazadora",
+   "nombre": "TRAZADORA ECO",
+   "rareza": "rara",
+   "icono": "iconos/trazadora_eco_verde.png",
+   "color": "#B8E27A",
+   "nota": "Reemplaza cTraz (efectos.js, hoy '#fff1c2'). Solo la trazadora del jugador."
+  },
+  "trazadora_niebla": {
+   "id": "trazadora_niebla",
+   "tipo": "trazadora",
+   "nombre": "TRAZADORA NIEBLA",
+   "rareza": "epica",
+   "icono": "iconos/trazadora_niebla.png",
+   "color": "#FF9E96",
+   "nota": "Reemplaza cTraz (efectos.js, hoy '#fff1c2'). Solo la trazadora del jugador."
+  },
+  "titulo_reclutas": {
+   "id": "titulo_reclutas",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «RECLUTA DE ARENA»",
+   "rareza": "comun",
+   "icono": "iconos/titulo_reclutas.png",
+   "texto": "RECLUTA DE ARENA"
+  },
+  "titulo_explorador": {
+   "id": "titulo_explorador",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «EXPLORADOR DEL CAÑÓN»",
+   "rareza": "comun",
+   "icono": "iconos/titulo_explorador.png",
+   "texto": "EXPLORADOR DEL CAÑÓN"
+  },
+  "titulo_guardia": {
+   "id": "titulo_guardia",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «GUARDIA DEL CONVOY»",
+   "rareza": "comun",
+   "icono": "iconos/titulo_guardia.png",
+   "texto": "GUARDIA DEL CONVOY"
+  },
+  "titulo_hacker": {
+   "id": "titulo_hacker",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «HACKER DE TERMINALES»",
+   "rareza": "rara",
+   "icono": "iconos/titulo_hacker.png",
+   "texto": "HACKER DE TERMINALES"
+  },
+  "titulo_cazablind": {
+   "id": "titulo_cazablind",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «CAZADOR DE BLINDADOS»",
+   "rareza": "rara",
+   "icono": "iconos/titulo_cazablind.png",
+   "texto": "CAZADOR DE BLINDADOS"
+  },
+  "titulo_hijo_siroco": {
+   "id": "titulo_hijo_siroco",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «HIJO DEL SIROCO»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_hijo_siroco.png",
+   "texto": "HIJO DEL SIROCO"
+  },
+  "titulo_rompeoleadas": {
+   "id": "titulo_rompeoleadas",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «ROMPEOLEADAS»",
+   "rareza": "rara",
+   "icono": "iconos/titulo_rompeoleadas.png",
+   "texto": "ROMPEOLEADAS"
+  },
+  "titulo_veterano": {
+   "id": "titulo_veterano",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «VETERANO DE SIROCO»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_veterano.png",
+   "texto": "VETERANO DE SIROCO"
+  },
+  "titulo_senor_arena": {
+   "id": "titulo_senor_arena",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «SEÑOR DE LA ARENA»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_senor_arena.png",
+   "texto": "SEÑOR DE LA ARENA"
+  },
+  "titulo_eco_guerra": {
+   "id": "titulo_eco_guerra",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «ECO DE GUERRA»",
+   "rareza": "legendaria",
+   "icono": "iconos/titulo_eco_guerra.png",
+   "texto": "ECO DE GUERRA"
+  },
+  "titulo_soldado": {
+   "id": "titulo_soldado",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «SOLDADO»",
+   "rareza": "comun",
+   "icono": "iconos/titulo_soldado.png",
+   "texto": "SOLDADO"
+  },
+  "titulo_sargento": {
+   "id": "titulo_sargento",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «SARGENTO DE DUNA»",
+   "rareza": "comun",
+   "icono": "iconos/titulo_sargento.png",
+   "texto": "SARGENTO DE DUNA"
+  },
+  "titulo_teniente": {
+   "id": "titulo_teniente",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «TENIENTE»",
+   "rareza": "comun",
+   "icono": "iconos/titulo_teniente.png",
+   "texto": "TENIENTE"
+  },
+  "titulo_capitan": {
+   "id": "titulo_capitan",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «CAPITÁN DEL CAÑÓN»",
+   "rareza": "rara",
+   "icono": "iconos/titulo_capitan.png",
+   "texto": "CAPITÁN DEL CAÑÓN"
+  },
+  "titulo_coronel": {
+   "id": "titulo_coronel",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «CORONEL DE ARENA»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_coronel.png",
+   "texto": "CORONEL DE ARENA"
+  },
+  "titulo_comandante": {
+   "id": "titulo_comandante",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «COMANDANTE»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_comandante.png",
+   "texto": "COMANDANTE"
+  },
+  "titulo_general_b": {
+   "id": "titulo_general_b",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «GENERAL DE BRIGADA»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_general_b.png",
+   "texto": "GENERAL DE BRIGADA"
+  },
+  "titulo_general_e": {
+   "id": "titulo_general_e",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «GENERAL DE EJÉRCITO»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_general_e.png",
+   "texto": "GENERAL DE EJÉRCITO"
+  },
+  "titulo_mariscal": {
+   "id": "titulo_mariscal",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «MARISCAL»",
+   "rareza": "epica",
+   "icono": "iconos/titulo_mariscal.png",
+   "texto": "MARISCAL"
+  },
+  "titulo_leyenda": {
+   "id": "titulo_leyenda",
+   "tipo": "titulo",
+   "nombre": "TÍTULO «LEYENDA DEL ECO»",
+   "rareza": "legendaria",
+   "icono": "iconos/titulo_leyenda.png",
+   "texto": "LEYENDA DEL ECO"
+  },
+  "vehiculo_canvas_truck": {
+   "id": "vehiculo_canvas_truck",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA CAMIÓN DE TROPAS",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_canvas_truck.png",
+   "vehiculoId": "canvas_truck",
+   "costoRP": 300,
+   "icono_juego": "assets/img/veh-canvas-truck.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_tanque_ligero": {
+   "id": "vehiculo_tanque_ligero",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA TANQUE LIGERO",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_tanque_ligero.png",
+   "vehiculoId": "tanque_ligero",
+   "costoRP": 450,
+   "icono_juego": "assets/img/veh-tanque-ligero.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_m1151": {
+   "id": "vehiculo_m1151",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA M1151 HUMVEE",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_m1151.png",
+   "vehiculoId": "m1151",
+   "costoRP": 700,
+   "icono_juego": "assets/img/veh-m1151.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_helicoptero": {
+   "id": "vehiculo_helicoptero",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA HELICÓPTERO DE ATAQUE",
+   "rareza": "epica",
+   "icono": "iconos/vehiculo_helicoptero.png",
+   "vehiculoId": "helicoptero",
+   "costoRP": 2200,
+   "icono_juego": "assets/img/veh-helicoptero.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_leopard_2": {
+   "id": "vehiculo_leopard_2",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA LEOPARD 2",
+   "rareza": "epica",
+   "icono": "iconos/vehiculo_leopard_2.png",
+   "vehiculoId": "leopard_2",
+   "costoRP": 2000,
+   "icono_juego": "assets/img/veh-leopard-2.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_tanque": {
+   "id": "vehiculo_tanque",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA TANQUE",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_tanque.png",
+   "vehiculoId": "tanque",
+   "costoRP": 600,
+   "icono_juego": "assets/img/veh-tanque.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_camion_artillado": {
+   "id": "vehiculo_camion_artillado",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA CAMIÓN ARTILLADO",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_camion_artillado.png",
+   "vehiculoId": "camion_artillado",
+   "costoRP": 1400,
+   "icono_juego": "assets/img/veh-camion-artillado.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_bmp_2": {
+   "id": "vehiculo_bmp_2",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA BMP-2",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_bmp_2.png",
+   "vehiculoId": "bmp_2",
+   "costoRP": 900,
+   "icono_juego": "assets/img/veh-bmp-2.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_blindado": {
+   "id": "vehiculo_blindado",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA BLINDADO DE TRANSPORTE",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_blindado.png",
+   "vehiculoId": "blindado",
+   "costoRP": 1600,
+   "icono_juego": "assets/img/veh-blindado.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_tanque_pesado": {
+   "id": "vehiculo_tanque_pesado",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA TANQUE PESADO",
+   "rareza": "epica",
+   "icono": "iconos/vehiculo_tanque_pesado.png",
+   "vehiculoId": "tanque_pesado",
+   "costoRP": 1800,
+   "icono_juego": "assets/img/veh-tanque-pesado.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_uh_60": {
+   "id": "vehiculo_uh_60",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA UH-60 BLACK HAWK",
+   "rareza": "rara",
+   "icono": "iconos/vehiculo_uh_60.png",
+   "vehiculoId": "uh_60",
+   "costoRP": 0,
+   "icono_juego": "assets/img/veh-uh-60.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_m1a2": {
+   "id": "vehiculo_m1a2",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA M1A2 ABRAMS",
+   "rareza": "epica",
+   "icono": "iconos/vehiculo_m1a2.png",
+   "vehiculoId": "m1a2",
+   "costoRP": 2200,
+   "icono_juego": "assets/img/veh-m1a2.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_a_10": {
+   "id": "vehiculo_a_10",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA A-10 THUNDERBOLT II",
+   "rareza": "epica",
+   "icono": "iconos/vehiculo_a_10.png",
+   "vehiculoId": "a_10",
+   "costoRP": 0,
+   "icono_juego": "assets/img/veh-a-10.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "vehiculo_maus": {
+   "id": "vehiculo_maus",
+   "tipo": "vehiculo",
+   "nombre": "LICENCIA MAUS",
+   "rareza": "epica",
+   "icono": "iconos/vehiculo_maus.png",
+   "vehiculoId": "maus",
+   "costoRP": 2600,
+   "icono_juego": "assets/img/veh-maus.webp",
+   "nota": "Se aplica con G.investigacion.desbloquear([id]) (igual que los códigos). Salta el costo de RP."
+  },
+  "prestigio_1": {
+   "id": "prestigio_1",
+   "tipo": "prestigio",
+   "nombre": "PRESTIGIO I",
+   "rareza": "epica",
+   "icono": "iconos/prestigio_1.png",
+   "nivel": 1,
+   "arte": "emblemas/prestigio_1.png"
+  },
+  "prestigio_2": {
+   "id": "prestigio_2",
+   "tipo": "prestigio",
+   "nombre": "PRESTIGIO II",
+   "rareza": "epica",
+   "icono": "iconos/prestigio_2.png",
+   "nivel": 2,
+   "arte": "emblemas/prestigio_2.png"
+  },
+  "prestigio_3": {
+   "id": "prestigio_3",
+   "tipo": "prestigio",
+   "nombre": "PRESTIGIO III",
+   "rareza": "epica",
+   "icono": "iconos/prestigio_3.png",
+   "nivel": 3,
+   "arte": "emblemas/prestigio_3.png"
+  },
+  "prestigio_4": {
+   "id": "prestigio_4",
+   "tipo": "prestigio",
+   "nombre": "PRESTIGIO IV",
+   "rareza": "legendaria",
+   "icono": "iconos/prestigio_4.png",
+   "nivel": 4,
+   "arte": "emblemas/prestigio_4.png"
+  },
+  "prestigio_5": {
+   "id": "prestigio_5",
+   "tipo": "prestigio",
+   "nombre": "PRESTIGIO V",
+   "rareza": "legendaria",
+   "icono": "iconos/prestigio_5.png",
+   "nivel": 5,
+   "arte": "emblemas/prestigio_5.png"
+  },
+  "rp_50": {
+   "id": "rp_50",
+   "tipo": "rp",
+   "nombre": "50 RP",
+   "rareza": "comun",
+   "icono": "iconos/rp_50.png",
+   "cantidad": 50,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_75": {
+   "id": "rp_75",
+   "tipo": "rp",
+   "nombre": "75 RP",
+   "rareza": "comun",
+   "icono": "iconos/rp_75.png",
+   "cantidad": 75,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_100": {
+   "id": "rp_100",
+   "tipo": "rp",
+   "nombre": "100 RP",
+   "rareza": "comun",
+   "icono": "iconos/rp_100.png",
+   "cantidad": 100,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_125": {
+   "id": "rp_125",
+   "tipo": "rp",
+   "nombre": "125 RP",
+   "rareza": "comun",
+   "icono": "iconos/rp_125.png",
+   "cantidad": 125,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_150": {
+   "id": "rp_150",
+   "tipo": "rp",
+   "nombre": "150 RP",
+   "rareza": "comun",
+   "icono": "iconos/rp_150.png",
+   "cantidad": 150,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_200": {
+   "id": "rp_200",
+   "tipo": "rp",
+   "nombre": "200 RP",
+   "rareza": "comun",
+   "icono": "iconos/rp_200.png",
+   "cantidad": 200,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_250": {
+   "id": "rp_250",
+   "tipo": "rp",
+   "nombre": "250 RP",
+   "rareza": "comun",
+   "icono": "iconos/rp_250.png",
+   "cantidad": 250,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_300": {
+   "id": "rp_300",
+   "tipo": "rp",
+   "nombre": "300 RP",
+   "rareza": "rara",
+   "icono": "iconos/rp_300.png",
+   "cantidad": 300,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_400": {
+   "id": "rp_400",
+   "tipo": "rp",
+   "nombre": "400 RP",
+   "rareza": "rara",
+   "icono": "iconos/rp_400.png",
+   "cantidad": 400,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_500": {
+   "id": "rp_500",
+   "tipo": "rp",
+   "nombre": "500 RP",
+   "rareza": "epica",
+   "icono": "iconos/rp_500.png",
+   "cantidad": 500,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  },
+  "rp_1000": {
+   "id": "rp_1000",
+   "tipo": "rp",
+   "nombre": "1000 RP",
+   "rareza": "legendaria",
+   "icono": "iconos/rp_1000.png",
+   "cantidad": 1000,
+   "nota": "G.investigacion.ganar(cantidad, 'pase')"
+  }
+ }
+}

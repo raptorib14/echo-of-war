@@ -284,3 +284,98 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 #cod-msg { font-size: 18px; min-height: 1.5em; }
 #cod-msg.valido { color: #3f6b2a; } #cod-msg.invalido, #cod-msg.vacio { color: var(--oxido); } #cod-msg.usado { color: var(--sombra); }
 @media (max-height: 520px) { #cod-input { font-size: 18px; padding: 4px 10px; width: min(340px, 50vw); } #cod-msg { font-size: 14px; } #btn-codigos { font-size: 12px; padding: 4px 12px; } }
+
+
+/* ===================== [Host] PASE DE BATALLA · T1 SIROCO ===================== */
+#btn-pase { position: relative; margin: 2px 0; background: var(--oliva-osc); color: var(--arena); border: 2px solid var(--arena); }
+#btn-pase i { display: none; }
+#btn-pase.aviso i { display: block; position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #ff3b2f; color: #fff; font: 12px/18px inherit; font-style: normal; text-align: center; box-shadow: 0 0 0 2px rgba(20,14,10,.6); }
+.perfil { position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 46px); right: 12px; z-index: 11; display: flex; align-items: center; gap: 8px; min-width: 210px; height: 64px; padding: 4px 12px 4px 4px; box-sizing: border-box; border: 2px solid var(--arena); background: rgba(58,42,30,.78) center/cover no-repeat; color: var(--arena); font-family: inherit; cursor: pointer; text-align: left; }
+.perfil.con-banner { text-shadow: 0 1px 2px rgba(20,14,10,.95); }
+.perfil .p-emb { width: 52px; height: 52px; flex: none; display: grid; place-items: center; background: rgba(20,14,10,.35); }
+.perfil .p-emb img { width: 52px; height: 52px; object-fit: contain; image-rendering: pixelated; }
+.perfil .p-emb .sin { font-size: 26px; opacity: .6; }
+.perfil .p-txt { display: flex; flex-direction: column; line-height: 1.15; }
+.perfil .p-tit { font-weight: normal; font-size: 15px; letter-spacing: .08em; }
+.perfil .p-niv { font-size: 12px; letter-spacing: .12em; opacity: .9; }
+#fin-xp { margin: 0; font-size: 16px; letter-spacing: .08em; color: #ffd36b; text-align: center; max-width: 92vw; }
+
+#pase.capa.panel { justify-content: flex-start; gap: 8px; background: linear-gradient(180deg, rgba(219,203,167,.97), rgba(205,166,114,.96)); }
+.pase-cab { width: min(1400px, 96vw); display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
+.pase-temp small { display: block; font-size: 14px; letter-spacing: .2em; }
+.pase-temp h2 { font-size: clamp(34px, 4.4vw, 60px) !important; }
+.pase-temp .gratis { display: inline-block; margin-top: 4px; padding: 2px 10px; background: var(--oliva-osc); color: var(--arena); letter-spacing: .14em; font-size: 14px; }
+.pase-prog { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pase-tierbox { width: 74px; height: 74px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--texto); color: var(--arena); }
+.pase-tierbox small { font-size: 12px; letter-spacing: .18em; } .pase-tierbox b { font-weight: normal; font-size: 38px; line-height: 1; }
+.pase-xpbox { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 15px; letter-spacing: .08em; }
+.pase-barra { height: 12px; background: rgba(58,42,30,.25); border: 2px solid var(--texto); }
+#pase-barra { height: 100%; width: 0; background: var(--oxido); transition: width .3s; }
+.pase-xpbox small { font-size: 12px; opacity: .85; }
+#pase-tabs { display: flex; gap: 4px; }
+#pase-tabs button { font-family: inherit; font-size: 15px; letter-spacing: .1em; padding: 6px 12px; border: 2px solid var(--texto); background: transparent; color: var(--texto); cursor: pointer; }
+#pase-tabs button.activa { background: var(--texto); color: var(--arena); }
+#pase-cuerpo { flex: 1; min-height: 0; width: min(1400px, 96vw); display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+#pase-cuerpo[data-tab="niveles"], #pase-cuerpo[data-tab="desafios"], #pase-cuerpo[data-tab="equipo"] { overflow-y: auto; }
+.pase-pie { width: min(1400px, 96vw); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pase-lema { letter-spacing: .14em; font-size: 15px; text-align: center; }
+#pase-reclamar-todo:disabled { opacity: .45; cursor: default; filter: grayscale(.6); }
+.p-hito { align-self: center; display: flex; align-items: center; gap: 12px; padding: 8px 16px; background: rgba(58,42,30,.88); color: var(--arena); border-left: 6px solid var(--rz); }
+.p-hito small { font-size: 13px; letter-spacing: .14em; } .p-hito b { font-weight: normal; font-size: 18px; letter-spacing: .08em; } .p-hito span { font-size: 13px; color: var(--rz); letter-spacing: .1em; }
+.ph-iconos { display: flex; gap: 6px; } .ph-iconos img { width: 72px; height: 72px; image-rendering: pixelated; }
+.p-riel { flex: 1; min-height: 0; display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 6px 2px 10px; align-items: stretch; scroll-behavior: smooth; }
+.ptier { flex: none; width: 138px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; box-sizing: border-box; background: rgba(58,42,30,.86); color: var(--arena); border-top: 5px solid var(--rz, var(--oliva)); max-height: 300px; }
+.ptier.hito { width: 284px; background: linear-gradient(180deg, rgba(58,42,30,.95), rgba(98,100,80,.92)); }
+.pt-cab { font-size: 13px; letter-spacing: .12em; } .pt-cab b { font-weight: normal; color: var(--rz); }
+.pt-iconos { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 4px; position: relative; }
+.pt-iconos img { width: 104px; height: 104px; max-height: 100%; object-fit: contain; image-rendering: pixelated; }
+.pt-iconos i { position: absolute; right: 0; bottom: 0; font-style: normal; font-size: 13px; background: var(--texto); padding: 0 4px; }
+.pt-nom { font-size: 13px; letter-spacing: .05em; text-align: center; line-height: 1.1; min-height: 2.2em; }
+.pt-rz { font-size: 11px; letter-spacing: .12em; color: var(--rz); }
+.pt-est { font-family: inherit; width: 100%; font-size: 13px; letter-spacing: .08em; padding: 4px 0; border: 0; background: rgba(219,203,167,.15); color: var(--arena); }
+.ptier.reclamar .pt-est { background: var(--oxido); color: #fff6e6; cursor: pointer; animation: pase-late 1.2s ease-in-out infinite; }
+.ptier.reclamado { opacity: .62; } .ptier.reclamado .pt-est { background: var(--oliva-osc); }
+.ptier.curso { outline: 2px solid #ffd36b; outline-offset: -2px; } .ptier.curso .pt-est { color: #ffd36b; }
+.ptier.bloqueado img { filter: grayscale(.85) brightness(.7); }
+@keyframes pase-late { 50% { filter: brightness(1.22); } }
+.p-niveles { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; padding: 2px; }
+.pnivel { position: relative; aspect-ratio: 1; min-height: 0; padding: 4px; border: 0; border-bottom: 4px solid var(--rz); background: rgba(58,42,30,.82); cursor: default; }
+.pnivel img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.pnivel b { position: absolute; left: 4px; top: 2px; font-weight: normal; font-size: 13px; color: var(--arena); text-shadow: 0 1px 0 #000; }
+.pnivel.reclamar { background: var(--oxido); cursor: pointer; animation: pase-late 1.2s ease-in-out infinite; }
+.pnivel.reclamado { opacity: .55; } .pnivel.bloqueado img { filter: grayscale(.85) brightness(.7); }
+.p-desafios { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.pd-col h3 { margin: 0 0 6px; font-weight: normal; font-size: 15px; letter-spacing: .12em; }
+.pdes { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin-bottom: 6px; background: rgba(58,42,30,.86); color: var(--arena); }
+.pdes > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pdes b { font-weight: normal; font-size: 15px; letter-spacing: .08em; } .pdes span { font-size: 12px; opacity: .85; }
+.pdes i { display: block; height: 6px; background: rgba(219,203,167,.2); } .pdes i u { display: block; height: 100%; background: #ffd36b; }
+.pdes em { font-style: normal; font-size: 16px; text-align: right; display: flex; flex-direction: column; } .pdes em small { font-size: 11px; color: #ffd36b; }
+.pdes.hecho { background: rgba(98,100,80,.9); } .pdes.hecho i u { background: var(--oliva-claro); }
+.p-equipo { display: flex; flex-direction: column; gap: 8px; }
+.pe-fila h3 { margin: 0 0 4px; font-weight: normal; font-size: 15px; letter-spacing: .12em; }
+.pe-items { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pe-item { font-family: inherit; font-size: 13px; letter-spacing: .08em; height: 64px; min-width: 64px; padding: 2px; border: 2px solid transparent; border-bottom: 4px solid var(--rz, var(--oliva)); background: rgba(58,42,30,.82); color: var(--arena); cursor: pointer; }
+.pe-item img { width: 56px; height: 56px; image-rendering: pixelated; } .pe-item.puesto { border-color: #ffd36b; } .pe-vacio { font-size: 13px; opacity: .7; }
+
+@media (max-height: 520px) {
+  /* celu apaisado: PASE fijo debajo de CANJEAR (arriba a la izquierda del logo); el perfil, chico, debajo de SONIDO */
+  #btn-pase { position: fixed; top: calc(max(12px, env(safe-area-inset-top)) + 38px); left: max(190px, calc(env(safe-area-inset-left) + 178px)); z-index: 12; margin: 0; font-size: 12px; padding: 4px 10px; }
+  .perfil { top: calc(max(10px, env(safe-area-inset-top)) + 44px); right: max(12px, env(safe-area-inset-right)); min-width: 0; height: 40px; gap: 5px; padding: 2px 8px 2px 2px; }
+  .perfil .p-emb, .perfil .p-emb img { width: 34px; height: 34px; } .perfil .p-tit { font-size: 11px; } .perfil .p-niv { font-size: 10px; }
+  #fin-xp { font-size: 12px; }
+  #pase.capa.panel { gap: 4px; }
+  .pase-cab { gap: 8px; grid-template-columns: auto 1fr auto; }
+  .pase-temp small, .pase-temp .gratis { font-size: 10px; } .pase-temp h2 { font-size: 24px !important; } .pase-temp .gratis { margin-top: 1px; padding: 0 6px; }
+  .pase-tierbox { width: 46px; height: 46px; } .pase-tierbox b { font-size: 22px; } .pase-tierbox small { font-size: 9px; }
+  .pase-xpbox { font-size: 11px; gap: 1px; } .pase-xpbox small { font-size: 9px; } .pase-barra { height: 7px; }
+  #pase-tabs button { font-size: 11px; padding: 3px 6px; }
+  .pase-pie .boton { font-size: 13px; padding: 4px 14px; min-width: 0; } .pase-lema { font-size: 10px; }
+  .p-hito { display: none; }
+  .ptier { width: 104px; padding: 4px; gap: 2px; } .ptier.hito { width: 212px; }
+  .pt-iconos img { width: 76px; height: 76px; } .pt-nom { font-size: 10px; min-height: 2.2em; } .pt-cab, .pt-est { font-size: 10px; } .pt-rz { font-size: 9px; }
+  .p-niveles { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; } .pnivel b { font-size: 10px; }
+  .p-desafios { gap: 6px; } .pd-col h3 { font-size: 11px; } .pdes { padding: 4px 6px; gap: 6px; margin-bottom: 4px; } .pdes b { font-size: 11px; } .pdes span { font-size: 9px; } .pdes em { font-size: 12px; }
+  .pe-fila h3 { font-size: 11px; } .pe-item { height: 44px; min-width: 44px; } .pe-item img { width: 38px; height: 38px; }
+}
+

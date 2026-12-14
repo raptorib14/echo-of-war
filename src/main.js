@@ -19,6 +19,7 @@ import { crearInvestigacion } from './investigacion.js';
 import { crearSelector, mapaGuardado } from './selector.js';
 import { crearAudio } from './audio.js';
 import { crearCodigos } from './codigos.js';
+import { crearPase } from './pase.js';
 
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -72,6 +73,7 @@ crearRadar(G); // [Host] radar + fijado de blanco
 crearAudio(G);
 crearInvestigacion(G);
 crearCodigos(G); // [Host] canje de códigos desde el menú
+crearPase(G); // [Host] pase de batalla gratis T1 SIROCO + niveles de cuenta
 let selector = null;
 
 let sesion = null; // { bots, vehiculos }
@@ -120,7 +122,7 @@ async function iniciarPartida(modo = modoActual, { vehiculo = null, mapa = null 
   if (G.mapa?.id !== mapa) await cambiarMapa(mapa);
   const j = G.jugador ?? await crearJugador(G, { skin: 'oliva_h' });
   for (const a of G.actores) if (a !== j) G.quitarActor(a);
-  G.modo = modo;
+  G.modo = modo; G.pase?.alIniciar(modo);
   G.estado = 'jugando'; // crearPartida y los módulos esperan estado de juego
   const p = G.puntoReaparicion('aliados');
   j.revivir(p, Math.PI / 2); j.camara.yaw = Math.PI / 2; j.camara.pitch = -0.08; j.arma.reiniciar();
@@ -177,6 +179,7 @@ G.on('partida:fin', ({ ganador, puntos, oleadas, oleadaActual, bajas, cabezas, r
   }
   const rp = G.investigacion.resumenPartida();
   $('fin-rp').textContent = `+${rp.rp} RP DE INVESTIGACIÓN · TENÉS ${G.investigacion.rp}${Object.keys(rp.detalle).length ? ' (' + Object.entries(rp.detalle).map(([k, v]) => `${k} ${v}`).join(' · ') + ')' : ''}`;
+  $('fin-xp').textContent = G.pase?.lineaFin() ?? '';
   $('fin').classList.add('visible');
 });
 

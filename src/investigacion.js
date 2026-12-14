@@ -70,9 +70,10 @@ export function crearInvestigacion(G) {
     },
     ganar(n, motivo = '') {
       if (!(n > 0)) return;
-      if (G.partida?.modo === 'sandbox' && motivo !== 'regalo') return; // en Sandbox no se gana RP
+      if (G.partida?.modo === 'sandbox' && !['regalo', 'pase', 'código'].includes(motivo)) return; // en Sandbox no se gana RP (salvo regalos, canjes y el pase)
       datos.rp += n; datos.total += n; partida.rp += n; partida.detalle[motivo] = (partida.detalle[motivo] ?? 0) + n; guardar();
       G.emit('investigacion:rp', { rp: datos.rp, delta: n, motivo });
+      if (!['pase', 'código', 'regalo'].includes(motivo)) G.pase?.sumarXP(n, motivo); // [Host · pase] XP de pase = RP 1:1
     },
     /** RP ganados en la partida actual y su desglose. */
     resumenPartida() { return { rp: partida.rp, detalle: { ...partida.detalle } }; },
