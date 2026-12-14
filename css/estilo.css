@@ -272,3 +272,15 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto)
 #fijado.listo span { color: #ff3b2f; }
 #fijado[hidden] { display: none; }
 
+
+/* [Host] Canjear código */
+#btn-codigos { margin: 2px 0; background: rgba(58,42,30,.55); }
+/* celu apaisado: el botón va fijo arriba, al lado de INVESTIGACIÓN (si no queda abajo del borde y hay que scrollear) */
+@media (max-height: 520px) { #btn-codigos { position: fixed; top: max(12px, env(safe-area-inset-top)); left: max(190px, calc(env(safe-area-inset-left) + 178px)); z-index: 12; margin: 0; } }
+.cod-fila { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: stretch; max-width: 94vw; }
+#cod-input { font-family: inherit; font-size: 26px; letter-spacing: .14em; text-align: center; text-transform: uppercase; padding: 8px 14px; width: min(420px, 86vw); border: 3px solid var(--texto); background: #fff6e6; color: var(--texto); outline: none; }
+#cod-input:focus { border-color: var(--oxido); }
+#codigos .boton { min-width: 160px; }
+#cod-msg { font-size: 18px; min-height: 1.5em; }
+#cod-msg.valido { color: #3f6b2a; } #cod-msg.invalido, #cod-msg.vacio { color: var(--oxido); } #cod-msg.usado { color: var(--sombra); }
+@media (max-height: 520px) { #cod-input { font-size: 18px; padding: 4px 10px; width: min(340px, 50vw); } #cod-msg { font-size: 14px; } #btn-codigos { font-size: 12px; padding: 4px 12px; } }

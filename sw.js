@@ -1,6 +1,6 @@
 // ECHO OF WAR · service worker simple: guarda todo para jugar sin internet.
 // Rutas relativas al scope (GitHub Pages sirve bajo /echo-of-war/).
-const VERSION = 'eow-adf4f9ed1f';
+const VERSION = 'eow-d61ef02353';
 const ARCHIVOS = [
  "./",
  "assets/fx/expl/bala_arena_boom_4x4.png",
@@ -192,6 +192,7 @@ const ARCHIVOS = [
  "src/arma.js",
  "src/audio.js",
  "src/bots.js",
+ "src/codigos.js",
  "src/core.js",
  "src/efectos.js",
  "src/explosiones.js",

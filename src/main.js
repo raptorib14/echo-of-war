@@ -18,6 +18,7 @@ import { crearPanelSandbox } from './sandbox.js';
 import { crearInvestigacion } from './investigacion.js';
 import { crearSelector, mapaGuardado } from './selector.js';
 import { crearAudio } from './audio.js';
+import { crearCodigos } from './codigos.js';
 
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
@@ -70,6 +71,7 @@ crearHUD(G);
 crearRadar(G); // [Host] radar + fijado de blanco
 crearAudio(G);
 crearInvestigacion(G);
+crearCodigos(G); // [Host] canje de códigos desde el menú
 let selector = null;
 
 let sesion = null; // { bots, vehiculos }

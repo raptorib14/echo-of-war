@@ -33,6 +33,7 @@
   <p class="elegir">ELEGÍ UN MODO</p>
   <div id="tarjetas"></div>
   <button id="btn-invest" class="boton chico secundario">INVESTIGACIÓN · <span data-rp>0</span> RP</button>
+  <button id="btn-codigos" class="boton chico secundario">CANJEAR CÓDIGO</button>
   <button id="btn-sonido" class="boton chico secundario" data-sonido-alternar><span data-sonido-estado>SONIDO: SÍ</span></button>
   <p class="ayuda solo-pc">WASD MOVERSE · MOUSE APUNTAR · CLICK DISPARAR · R RECARGAR · SHIFT CORRER · ESPACIO SALTAR · E USAR · ESC PAUSA</p>
   <p class="ayuda solo-tactil">JOYSTICK A LA IZQUIERDA · ARRASTRÁ A LA DERECHA PARA APUNTAR · BOTÓN PARA DISPARAR</p>
@@ -67,6 +68,19 @@
   <p id="inv-msg" class="sub"></p>
   <div class="fila">
     <button id="inv-volver" class="boton">VOLVER</button>
+  </div>
+</section>
+
+<section id="codigos" class="capa panel">
+  <h2>CANJEAR CÓDIGO</h2>
+  <p class="sub">ESCRIBÍ EL CÓDIGO Y TOCÁ CANJEAR</p>
+  <div class="cod-fila">
+    <input id="cod-input" type="text" maxlength="40" placeholder="ECHOWAR-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código">
+    <button id="cod-canjear" class="boton">CANJEAR</button>
+  </div>
+  <p id="cod-msg" class="sub" role="status" aria-live="polite"></p>
+  <div class="fila">
+    <button id="cod-volver" class="boton secundario">VOLVER</button>
   </div>
 </section>
 

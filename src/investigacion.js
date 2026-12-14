@@ -77,6 +77,15 @@ export function crearInvestigacion(G) {
     /** RP ganados en la partida actual y su desglose. */
     resumenPartida() { return { rp: partida.rp, detalle: { ...partida.detalle } }; },
     nuevaPartida() { partida.rp = 0; partida.detalle = {}; },
+    /** [Host] Códigos de canje: desbloquea estos ids de forma permanente (se guarda). Devuelve cuántos eran nuevos. */
+    desbloquear(ids) {
+      const nuevos = ids.filter((id) => nodo(id) && !nodo(id).futuro && !datos.ok.includes(id));
+      if (!nuevos.length) return 0;
+      datos.ok.push(...nuevos); guardar();
+      for (const id of nuevos) G.emit('investigacion:desbloqueado', { id, nodo: nodo(id) });
+      G.emit('investigacion:rp', { rp: datos.rp, delta: 0, motivo: 'código' });
+      return nuevos.length;
+    },
     reiniciar() { datos = { rp: 0, total: 0, ok: ['todoterreno'] }; guardar(); G.emit('investigacion:rp', { rp: 0, delta: 0, motivo: 'reinicio' }); },
     /** Solo para pruebas y depuración: regala RP. */
     regalar(n) { I.ganar(n, 'regalo'); },
