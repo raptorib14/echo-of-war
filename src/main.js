@@ -58,12 +58,23 @@ function aplicarNiebla() {
   G.camera.far = n.lejos; G.camera.updateProjectionMatrix();
   const cielo = G.ambiente?.cielo; if (cielo) cielo.scale.setScalar((n.lejos * n.cieloK) / ((G.Q.lejos ?? 600) * 0.8)); // la esfera del cielo queda adentro del far
 }
+// [Host · mira en celu] El tamaño del renderer, el aspect de la cámara y la mira (#mira, en #hud) salen de LA MISMA caja: la del canvas
+// (position: fixed; inset: 0, igual que #hud). Antes el canvas medía 100vw×100vh y el renderer innerWidth×innerHeight: en un celu 100vh es el
+// viewport GRANDE (barra de direcciones oculta) y innerHeight el visible, así que la imagen se estiraba y su centro (donde cae el disparo)
+// quedaba (100vh − innerHeight)/2 px más abajo que la mira. Se vuelve a medir al rotar, al redimensionar y cuando cambia la caja (barras).
+let _cajaW = 0, _cajaH = 0, _pr = 0;
 function redimensionar() {
-  const w = innerWidth, h = innerHeight;
+  const c = G.renderer.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight;
+  const pr = G.renderer.getPixelRatio();
+  if (w === _cajaW && h === _cajaH && pr === _pr) return;
+  _cajaW = w; _cajaH = h; _pr = pr;
   G.renderer.setSize(w, h, false); G.camera.aspect = w / h;
   G.camera.fov = w / h < 1 ? 78 : 68; G.camera.far = lejosActual(); G.camera.updateProjectionMatrix();
 }
-addEventListener('resize', redimensionar); redimensionar();
+addEventListener('resize', redimensionar); addEventListener('orientationchange', () => { redimensionar(); setTimeout(redimensionar, 250); });
+window.visualViewport?.addEventListener('resize', redimensionar);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(redimensionar).observe(G.renderer.domElement);
+redimensionar();
 
 crearAmbiente(G);
 G.on('mapa:listo', aplicarNiebla);

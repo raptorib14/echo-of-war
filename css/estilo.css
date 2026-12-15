@@ -5,7 +5,8 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--texto); font-family: 'Anton', Impact, sans-serif; color: var(--texto); user-select: none; -webkit-user-select: none; touch-action: none; }
-#lienzo { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+/* [Host · mira en celu] misma caja que #hud (fixed + inset 0): NO 100vw/100vh (en celu 100vh es el viewport grande y corre el centro del canvas) */
+#lienzo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 .capa { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 10; }
 .capa.visible { display: flex; }
 .logo { width: min(300px, 46vw); filter: drop-shadow(0 3px 0 rgba(58, 42, 30, .15)); }
